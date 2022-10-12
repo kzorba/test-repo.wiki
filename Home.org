@@ -1,5 +1,4 @@
 #+AUTHOR: Kostas Zorbadelos (kzorba AT nixly DOT net)
-#+TITLE: Documentation
 
 * BGP TE Tool - Documentation
 
