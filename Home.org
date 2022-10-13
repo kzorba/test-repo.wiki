@@ -8,7 +8,7 @@ A test paragraph here
 
 [[https://github.com/kzorba/test-repo/wiki/images/lab_topology.png][Lab topology png]]
 
-[[https://github.com/kzorba/test-repo/wiki/images/lab_topology.svg][Lab topology svg]]
+[[https://github.com/kzorba/test-repo/wiki/images/lab_topology.pdf][Lab topology PDF]]
 
 Explication about the schema...
 
