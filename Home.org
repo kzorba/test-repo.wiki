@@ -6,9 +6,7 @@ A test paragraph here
 
 [[/images/lab_topology.png]]
 
-[[https://github.com/kzorba/test-repo/wiki/images/lab_topology.png][Lab topology png]]
-
-[[https://github.com/kzorba/test-repo/wiki/images/lab_topology.pdf][Lab topology PDF]]
+[[https://github.com/kzorba/test-repo/wiki/images/lab_ref.pdf][Lab PDF]]
 
 Explication about the schema...
 
