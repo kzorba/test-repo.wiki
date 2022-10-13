@@ -4,6 +4,10 @@
 
 A test paragraph here
 
+[[/images/lab_topology.png]]
+
+Explication about the schema...
+
 ** [[section1.org][Section 1]]
 ** Section 2
 *** Subsection 1
