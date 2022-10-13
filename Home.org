@@ -4,7 +4,9 @@
 
 A test paragraph here
 
-[[/images/lab_topology.png]]
+[[/images/lab_topology.png][Link to topology schema png]]
+
+[[/images/lab_topology.svg][Link to topology schema svg]]
 
 Explication about the schema...
 
