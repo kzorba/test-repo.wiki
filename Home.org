@@ -4,9 +4,11 @@
 
 A test paragraph here
 
-[[/images/lab_topology.png][Link to topology schema png]]
+[[/images/lab_topology.png]]
 
-[[/images/lab_topology.svg]]
+[[https://github.com/kzorba/test-repo/wiki/images/lab_topology.png][Lab topology png]]
+
+[[https://github.com/kzorba/test-repo/wiki/images/lab_topology.svg][Lab topology svg]]
 
 Explication about the schema...
 
