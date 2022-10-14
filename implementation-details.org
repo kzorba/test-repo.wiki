@@ -1,3 +1,1 @@
-#+title: Implementation Details
-
 This page will document the implementation details.
