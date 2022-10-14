@@ -62,7 +62,7 @@ running Ubuntu 18.04.2 LTS with Linux kernel 4.15.
 
 ** LAB usage
 
-** [[BGP_comm_ref.org][BGP communities reference]]
+** [[BGP-communities-reference][BGP communities reference]]
 
 ** Implementation Details
 

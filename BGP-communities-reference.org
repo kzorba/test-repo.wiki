@@ -1,6 +1,4 @@
-#+title: BGP communities reference
-
-*** Informational communities
+* Informational communities
 
 #+BEGIN_SRC
 |---------------------------------+--------------------|
@@ -40,7 +38,7 @@
 
 Location is generally a country, in which case we can follow [[https://www.iso.org/iso-3166-country-codes.html][ISO 3166]] for the numeric country code, but it can also represent any geolocation, even an individual network POP. Usage and definition of geolocations is left to the network operator to create the flexibility it needs for its policy in the BGP announcements.
 
-*** Action communities
+* Action communities
 
 #+BEGIN_SRC
 |----------------------------------------------------+----------------------|
