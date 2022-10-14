@@ -32,17 +32,38 @@ The main ideas are:
 - Apply the intended state effectively using a cli or programmatically via an API.
 - Use open source tools and create a basis on which we can build further automation tools for an IP network.
 
-Based on these ideas the following tools and standars were selected:
+Based on these ideas the following tools and standards were selected:
 
-- Peering Manager as source of truth for the information of BGP peerings.
-- Salt as a configuration management / orchestration engine.
-- BGP large communities to express the policies per prefix as described in...
+- [[https://peering-manager.net/][Peering Manager]] as source of truth for the information of BGP peerings.
+- [[https://saltproject.io/][Salt]] as a configuration management / orchestration engine.
+- [[https://www.rfc-editor.org/rfc/rfc8092.html][BGP large communities]]  to express the policies per prefix. Design inspired from [[https://www.rfc-editor.org/rfc/rfc8195][Use of BGP Large Communities]].
 - Python / Jinja code for the actual implementation in the salt environment.
 
 ** Requirements / Dependencies
+The lab utilizes docker engine, [[https://docs.docker.com/compose/][docker-compose]] and [[https://github.com/Juniper/OpenJNPR-Container-vMX][OpenJNPR-Container-vMX]] that packages a Juniper vMX router as a docker container and run in a Linux system environment (bare metal). Have a look at the documentation of OpenJNPR-Container-vMX for its dependencies and of course you will need a valid JunOS image and license. The LAB was run and tested with JunOS 19.4R3-S6.1, but it should generally run with any JunOS image supported by OpenJNPR-Container-vMX.
+
+vMX runs as a virtual machine inside a docker container, so having many routers in the topology is computationaly intensive. I managed to run the entire lab in a laptop with the following specs
+
+#+BEGIN_SRC
+Intel(R) Core(TM) i7-8550U CPU @ 1.80GHz (8 core)
+16GB RAM
+512GB NVMe
+#+END_SRC
+
+Running Arch Linux with kernel version 5.15 (lts), passing the option =systemd.unified_cgroup_hierarchy=0= during kernel boot. Since startup time of the lab is a bit long (10-20 minutes depending on the hardware) it is recommended to run the lab in a dedicated server. The lab has also been tested in a server with the following specs
+
+#+BEGIN_SRC
+Intel(R) Xeon(R) CPU E5640  @ 2.67GHz (8 core)
+64GB RAM
+1TB storage using LVM (storage space irrelevant as the LAB requires small storage in general)
+#+END_SRC
+
+running Ubuntu 18.04.2 LTS with Linux kernel 4.15.
 
 ** LAB usage
 
 ** BGP communities reference
 
 ** Implementation Details
+
+** References
