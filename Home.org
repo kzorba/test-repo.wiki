@@ -40,7 +40,7 @@ Based on these ideas the following tools and standards were selected:
 - Python / Jinja code for the actual implementation in the salt environment.
 
 ** Requirements / Dependencies
-The lab utilizes docker engine, [[https://docs.docker.com/compose/][docker-compose]] and [[https://github.com/Juniper/OpenJNPR-Container-vMX][OpenJNPR-Container-vMX]] that packages a Juniper vMX router as a docker container and run in a Linux system environment (bare metal). Have a look at the documentation of OpenJNPR-Container-vMX for its dependencies and of course you will need a valid JunOS image and license. The LAB was run and tested with JunOS 19.4R3-S6.1, but it should generally run with any JunOS image supported by OpenJNPR-Container-vMX.
+The lab utilizes [[https://docs.docker.com/engine/][docker engine]], [[https://docs.docker.com/compose/][docker-compose]] and [[https://github.com/Juniper/OpenJNPR-Container-vMX][OpenJNPR-Container-vMX]] (that packages a Juniper vMX router as a docker container) and runs in a Linux system environment (bare metal). Have a look at the documentation of OpenJNPR-Container-vMX for its dependencies and of course you will need a valid JunOS image and license from Juniper. The LAB was run and tested with JunOS 19.4R3-S6.1, but it should generally run with any JunOS image supported by OpenJNPR-Container-vMX.
 
 vMX runs as a virtual machine inside a docker container, so having many routers in the topology is computationaly intensive. I managed to run the entire lab in a laptop with the following specs
 
@@ -63,6 +63,44 @@ running Ubuntu 18.04.2 LTS with Linux kernel 4.15.
 ** LAB usage
 
 ** BGP communities reference
+
+*** Informational communities
+
+|---------------------------------+--------------------|
+| Community Name                  |              Value |
+|---------------------------------+--------------------|
+| /* (geo)location communities */ |                    |
+| L_LOCATION_<XX>                 | <ASN>:1:<LOC_CODE> |
+| (Examples in lab)               |                    |
+| L_LOCATION_FR                   |        65000:1:250 |
+| L_LOCATION_MF                   |        65000:1:663 |
+| L_LOCATION_US                   |        65000:1:840 |
+| /* route type communities */    |                    |
+| L_ROUTE_<TYPE>                  |     <ASN>:3:<CODE> |
+| (Examples in lab)               |                    |
+| /* Our address space */         |                    |
+| L_ROUTE_INTERNAL_DEFAULT        |         65000:3:10 |
+| L_ROUTE_INTERNAL_LOOPBACK       |        65000:3:100 |
+| L_ROUTE_INTERNAL_P2P            |        65000:3:101 |
+| L_ROUTE_INTERNAL_DIRECT         |        65000:3:111 |
+| L_ROUTE_INTERNAL_OTHER          |       65000:3:1111 |
+| L_ROUTE_INTERNAL_B2B_CUSTOMERS  |        65000:3:112 |
+| L_ROUTE_INTERNAL_RES_CUSTOMERS  |        65000:3:122 |
+| L_ROUTE_INTERNAL_LAN            |        65000:3:131 |
+| L_ROUTE_INTERNAL_PPP            |      65000:3:13256 |
+| L_ROUTE_ANNOUNCEMENT            |       65000:3:1999 |
+| /* Customer routes */           |                    |
+| L_ROUTE_CUSTOMER                |        65000:3:200 |
+| /* Peering partner routes */    |                    |
+| L_ROUTE_PEERING                 |        65000:3:300 |
+| L_ROUTE_PEERING_LAN             |        65000:3:301 |
+| L_ROUTE_PEERING_PNI             |        65000:3:302 |
+| /* Transit routes */            |                    |
+| L_ROUTE_TRANSIT                 |        65000:3:400 |
+| L_ROUTE_TRANSIT_P2P             |        65000:3:401 |
+|---------------------------------+--------------------|
+
+Location is generally a country, in which case we can follow [[https://www.iso.org/iso-3166-country-codes.html][ISO 3166]] for the numeric country code, but it can also represent any geolocation, even an individual network POP. Usage and definition of geolocations is left to the network operator to create the flexibility it needs for its policy in the BGP announcements.
 
 ** Implementation Details
 
