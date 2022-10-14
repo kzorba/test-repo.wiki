@@ -1,17 +1,48 @@
 #+AUTHOR: Kostas Zorbadelos (kzorba AT nixly DOT net)
 
-* BGP TE Tool - Documentation
+* bgp-te-tool Documentation
 
-A test paragraph here
+This wiki contains the documentation of the bgp-te-tool. The tool is demonstrated in a LAB router topology utilizing docker containers.
+
+** LAB topology
+The lab simulates the topology depicted in the schema below.
 
 [[/images/lab_topology.png]]
 
-[[https://github.com/kzorba/test-repo/wiki/images/lab_ref.pdf][Lab PDF]]
+We have 3 vMX Juniper routers connected to each other via p2p links. These routers simulate AS-border PE devices (that contain VRFs) and Internet service is in a dedicated VRF called NET. The routers are supposed to be located in 3 different geolocations, one in FR (mainland France) one in the US and the third in Saint Martin (MF) which is a small island in the Caribbean. Each router has various peerings with third party networks, either direct peerings or via Internet Exchanges.
 
-Explication about the schema...
+In the lab we simulate Internet transit providers, Internet Exchange points, PNIs (private interconnects) and internet transit customers to have a good ISP simulation close to reality. Our ISP has an IP/MPLS core using AS65000 and the various peers utilize other private ASNs. You can find the lab reference, together with addressing information used in the pdf below. When you properly startup the lab you will also be able to connect on the vMX routers and see all the configuration involved.
 
-** [[section1.org][Section 1]]
-** Section 2
-*** Subsection 1
-*** Sebsection 2
-**** New subsection
+[[https://github.com/kzorba/bgp-te-tool/wiki/images/lab_ref.pdf][LAB reference in pdf]]
+
+See the following section [[LAB usage]] for directions to properly initialize the environment and see the tool in action.
+
+** Design ideas
+In-bound traffic in IP networks needs to be optimized and mapped to available capacities.
+The tool was designed to handle consistently the announcements of an IP network (affecting in-bound traffic flow) in many peerings (hundreds or thousands) in different locations. Handling such configuration manually does not scale and can have undesired side-effects.
+The main ideas are:
+
+- Use "sources of truth" to hold the intended state of the network. We need systems to store the BGP peerings' information plus the announcement prefixes.
+- Handle equally IPv4 and IPv6 with the same techniques.
+- Handle all BGP traffic engineering tricks.
+- Define in a central location the intended policy of our announcements in the various locations or the individual peers.
+- Use IP prefix "tagging" to define the desired policy per prefix.
+- Have a scalable way to generate configuration from the intended state and apply it to many routers. The tool should be able to handle big networks with many routers, many locations and peerings.
+- Use standards wherever possible.
+- Apply the intended state effectively using a cli or programmatically via an API.
+- Use open source tools and create a basis on which we can build further automation tools for an IP network.
+
+Based on these ideas the following tools and standars were selected:
+
+- Peering Manager as source of truth for the information of BGP peerings.
+- Salt as a configuration management / orchestration engine.
+- BGP large communities to express the policies per prefix as described in...
+- Python / Jinja code for the actual implementation in the salt environment.
+
+** Requirements / Dependencies
+
+** LAB usage
+
+** BGP communities reference
+
+** Implementation Details
