@@ -67,3 +67,10 @@ running Ubuntu 18.04.2 LTS with Linux kernel 4.15.
 ** [[Implementation-Details][Implementation Details]]
 
 ** References
+1. [[https://peering-manager.net][Peering Manager]], Guillaume Mazoyer and Contributors
+2. [[https://github.com/netbox-community/netbox][NETBOX]], Jeremy Strech and Netbox community
+3. [[https://docs.saltproject.io/en/3002/topics/network_automation/index.html][Network Automation with Salt]]
+4. [[https://datatracker.ietf.org/doc/html/rfc8092][RFC 8092: BGP Large Communities Attribute]]
+5. [[https://datatracker.ietf.org/doc/html/rfc8195][RFC 8195: Use of BGP Large Communities]]
+6. [[https://docs.docker.com/engine/][Docker Engine]] and [[https://docs.docker.com/compose/][docker-compose]]
+7. [[https://github.com/Juniper/OpenJNPR-Container-vMX][OpenJNPR-Container-vMX]]
