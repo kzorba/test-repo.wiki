@@ -102,6 +102,53 @@ running Ubuntu 18.04.2 LTS with Linux kernel 4.15.
 
 Location is generally a country, in which case we can follow [[https://www.iso.org/iso-3166-country-codes.html][ISO 3166]] for the numeric country code, but it can also represent any geolocation, even an individual network POP. Usage and definition of geolocations is left to the network operator to create the flexibility it needs for its policy in the BGP announcements.
 
+*** Action communities
+
+#+BEGIN_SRC
+|----------------------------------------------------+----------------------|
+| Community Name                                     | Value                |
+|----------------------------------------------------+----------------------|
+| /* do not announce to ANY peer */                  |                      |
+| L_NO_ANNOUNCE_ANY_PEER                             | <ASN>:40:0           |
+| (Example in lab)                                   |                      |
+| L_NO_ANNOUNCE_ANY_PEER                             | 65000:40:0           |
+| /* do not announce in our iBGP */                  |                      |
+| L_NO_ANNOUNCE_IBGP                                 | <ASN>:40:<ASN>       |
+| /* do not announce to peer AS */                   |                      |
+| L_NO_ANNOUNCE_<PEER_AS>                            | <ASN>:40:<PEER_AS>   |
+| /* announce to peer AS (to be used in combination  |                      |
+| with do not announce to location) */               |                      |
+| L_ANNOUNCE_<PEER_AS>                               | <ASN>:41:<PEER_AS>   |
+| /* prepend once to peer AS */                      |                      |
+| L_PREPENDx1_<PEER_AS>                              | <ASN>:61:<PEER_AS>   |
+| /* prepend twice to peer AS */                     |                      |
+| L_PREPENDx2_<PEER_AS>                              | <ASN>:62:<PEER_AS>   |
+| /* prepend three times to peer AS */               |                      |
+| L_PREPENDx3_<PEER_AS>                              | <ASN>:63:<PEER_AS>   |
+| /* do not announce to ANY location */              |                      |
+| L_NO_ANNOUNCE_ANY_LOCATION                         | <ASN>:400:0          |
+| /* do not announce in location */                  |                      |
+| L_NO_ANNOUNCE_<LOC>                                | <ASN>:400:<LOC_CODE> |
+| (Example in lab)                                   |                      |
+| L_NO_ANNOUNCE_US                                   | 65000:400:840        |
+| /* prepend once in all peers in location */        |                      |
+| L_PREPENDx1_<LOC>                                  | <ASN>:601:<LOC_CODE> |
+| (Example in lab)                                   |                      |
+| L_PREPENDx1_US                                     | 65000:601:840        |
+| /* prepend twice in all peers in location */       |                      |
+| L_PREPENDx2_<LOC>                                  | <ASN>:602:<LOC_CODE> |
+| (Example in lab)                                   |                      |
+| L_PREPENDx2_US                                     | 65000:602:840        |
+| /* prepend three times in all peers in location */ |                      |
+| L_PREPENDx3_<LOC>                                  | <ASN>:603:<LOC_CODE> |
+| (Example in lab)                                   |                      |
+| L_PREPENDx3_US                                     | 65000:603:840        |
+|----------------------------------------------------+----------------------|
+#+END_SRC
+
+Using tagging with action communities we can achieve policy actions on selected prefixes on BGP policies (not announcing, AS path prepending etc).
+
+
 ** Implementation Details
 
 ** References
