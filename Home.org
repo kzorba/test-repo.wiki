@@ -60,10 +60,10 @@ Intel(R) Xeon(R) CPU E5640  @ 2.67GHz (8 core)
 
 running Ubuntu 18.04.2 LTS with Linux kernel 4.15.
 
-** LAB usage
+** [[lab-usage][LAB usage]]
 
 ** [[BGP-communities-reference][BGP communities reference]]
 
-** Implementation Details
+** [[implementation-details][Implementation Details]]
 
 ** References
