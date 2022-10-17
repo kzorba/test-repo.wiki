@@ -50,7 +50,7 @@ Intel(R) Core(TM) i7-8550U CPU @ 1.80GHz (8 core)
 512GB NVMe
 #+END_SRC
 
-Running Arch Linux with kernel version 5.15 (lts), passing the option =systemd.unified_cgroup_hierarchy=0= during kernel boot. Since startup time of the lab is a bit long (10-20 minutes depending on the hardware) it is recommended to run the lab in a dedicated server. The lab has also been tested in a server with the following specs
+running Arch Linux with kernel version 5.15 (lts), passing the option =systemd.unified_cgroup_hierarchy=0= during kernel boot. Since startup time of the lab is a bit long (10-20 minutes depending on the hardware) it is recommended to run the lab in a dedicated server. The lab has also been tested in a server with the following specs
 
 #+BEGIN_SRC
 Intel(R) Xeon(R) CPU E5640  @ 2.67GHz (8 core)
@@ -74,3 +74,5 @@ running Ubuntu 18.04.2 LTS with Linux kernel 4.15.
 5. [[https://datatracker.ietf.org/doc/html/rfc8195][RFC 8195: Use of BGP Large Communities]]
 6. [[https://docs.docker.com/engine/][Docker Engine]] and [[https://docs.docker.com/compose/][docker-compose]]
 7. [[https://github.com/Juniper/OpenJNPR-Container-vMX][OpenJNPR-Container-vMX]]
+8. [[https://github.com/phusion/baseimage-docker][A minimal Ubuntu base image modified for Docker-friendliness]]
+9. [[https://github.com/osrg/gobgp][GoBGP: BGP implementation in Go]]

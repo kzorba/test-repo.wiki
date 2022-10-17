@@ -1,3 +1,71 @@
-#+title: Lab Usage
+* LAB control script
+The lab is controlled by a script, =labctl.sh= located in the main directory of the repository after you clone it.
 
-This page will document the LAB usage.
+
+
+* Build Docker images
+Before the lab can be started, the relevant docker images need to be built. This is done via the =labctl.sh= script
+
+#+BEGIN_SRC
+kzorba:~/WorkingArea/bgp-te-tool ☀ main
+❯ ./labctl.sh build
+==> Building docker images for salt and gobgp
+*
+\* docker build -t kzorba/salt-master:focal-salt_3002-napalm_3.4.1p1 -f Dockerfile.salt-master .
+*
+Sending build context to Docker daemon    896kB
+...
+Successfully built 405aae6d7e89
+Successfully tagged kzorba/salt-master:focal-salt_3002-napalm_3.4.1p1
+*
+* docker build -t kzorba/salt-proxy-minion:focal-salt_3002-napalm_3.4.1p1 -f Dockerfile.salt-proxy-minion .
+*
+Sending build context to Docker daemon    896kB
+Step 1/13 : FROM phusion/baseimage:focal-1.2.0
+...
+Successfully built 89fa324e67da
+Successfully tagged kzorba/salt-proxy-minion:focal-salt_3002-napalm_3.4.1p1
+** docker build -t kzorba/gobgp -f Dockerfile.gobgp .
+*
+Sending build context to Docker daemon    896kB
+Step 1/25 : FROM phusion/baseimage:focal-1.2.0
+...
+ ---> f571d8451a83
+Successfully built f571d8451a83
+Successfully tagged kzorba/gobgp:latest
+==> Done
+#+END_SRC
+
+This process builds 3 images, one for a bgp speaker (based on gobgp) one for the salt master and one for the salt proxy minion. The exact versions of the software packaged are fixed and are not the latest ones so as to ensure proper lab functioning.
+
+Here are the relevant images created after the build
+
+#+BEGIN_SRC
+kzorba:~/WorkingArea/bgp-te-tool ☀ main
+❯ docker images
+REPOSITORY                 TAG                              IMAGE ID       CREATED          SIZE
+kzorba/gobgp               latest                           f571d8451a83   9 minutes ago    270MB
+kzorba/salt-proxy-minion   focal-salt_3002-napalm_3.4.1p1   89fa324e67da   10 minutes ago   822MB
+kzorba/salt-master         focal-salt_3002-napalm_3.4.1p1   405aae6d7e89   12 minutes ago   877MB
+phusion/baseimage          focal-1.2.0                      99244e721357   7 months ago     225MB
+#+END_SRC
+
+
+* Start the LAB
+** vMX routers
+
+** Sources of Truth
+
+** Load data of peering sessions and prefixes
+
+** Salt
+
+** BGP Peers
+
+* Tool Usage
+
+** Announcement status
+
+** Example scenaria
+
+* Stop the LAB
