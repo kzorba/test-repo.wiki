@@ -313,7 +313,7 @@ We can see the data loaded in the tools, via the web interfaces as the following
 [[/images/peering-manager-screenshot-2.jpg]]
 
 ** 4. Salt
-Salt is used as the configuration management / orchestration of the tool. It is responsible to get the intended network state from the sources of truth, generate and apply the proper configuration in the routers. The configuration will create the BGP peerings, the relevant policies and the tagged aggregate routes, actually enforcing our  intend in the BGP announcements.
+Salt is used as the configuration management / orchestration engine of the tool. It is responsible to get the intended network state from the sources of truth, generate and apply the proper configuration in the routers. The configuration will create the BGP peerings, the relevant policies and the tagged aggregate routes, actually enforcing our  intend in the BGP announcements.
 
 Salt requires one master container plus one proxy container for each router that will be manipulated via the tool.
 
