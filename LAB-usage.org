@@ -313,6 +313,96 @@ We can see the data loaded in the tools, via the web interfaces as the following
 [[/images/peering-manager-screenshot-2.jpg]]
 
 ** 4. Salt
+Salt is used as the configuration management / orchestration of the tool. It is responsible to get the intended network state from the sources of truth, generate and apply the proper configuration in the routers. The configuration will create the BGP peerings, the relevant policies and the tagged aggregate routes, actually enforcing our  intend in the BGP announcements.
+
+Salt requires one master container plus one proxy container for each router that will be manipulated via the tool.
+
+#+BEGIN_SRC
+kzorba@lab-holonet01:~/WorkingArea/bgp-te-tool$ ./labctl.sh start-salt
+==> Starting salt master and proxies...
+Creating salt-master ... done
+Creating proxy-vmx3-lab ... done
+Creating proxy-vmx1-lab ... done
+Creating proxy-vmx2-lab ... done
+kzorba@lab-holonet01:~/WorkingArea/bgp-te-tool$
+#+END_SRC
+
+We then need to login to =salt-master= and accept the proxy minion keys to be able to manipulate the routers
+
+#+BEGIN_SRC
+kzorba@lab-holonet01:~/WorkingArea/bgp-te-tool$ docker exec -ti salt-master /bin/bash
+root@salt-master:/#
+root@salt-master:/# salt-key -L
+Accepted Keys:
+Denied Keys:
+Unaccepted Keys:
+vmx1-lab
+vmx2-lab
+vmx3-lab
+Rejected Keys:
+root@salt-master:/# salt-key -A
+The following keys are going to be accepted:
+Unaccepted Keys:
+vmx1-lab
+vmx2-lab
+vmx3-lab
+Proceed? [n/Y]
+Key for minion vmx1-lab accepted.
+Key for minion vmx2-lab accepted.
+Key for minion vmx3-lab accepted.
+#+END_SRC
+
+We can now do a simple test to verify that salt is properly connected to our routers
+
+#+BEGIN_SRC
+root@salt-master:/# salt '*' net.cli "show system uptime"
+vmx3-lab:
+    ----------
+    comment:
+    out:
+        ----------
+        show system uptime:
+
+            Current time: 2022-10-17 16:49:24 UTC
+            Time Source:  LOCAL CLOCK
+            System booted: 2022-10-17 15:20:12 UTC (01:29:12 ago)
+            Protocols started: 2022-10-17 15:22:31 UTC (01:26:53 ago)
+            Last configured: 2022-10-17 15:22:12 UTC (01:27:12 ago) by root
+             4:49PM  up 1:29, 0 users, load averages: 0.32, 0.37, 0.42
+    result:
+        True
+vmx1-lab:
+    ----------
+    comment:
+    out:
+        ----------
+        show system uptime:
+
+            Current time: 2022-10-17 16:49:23 UTC
+            Time Source:  LOCAL CLOCK
+            System booted: 2022-10-17 15:20:11 UTC (01:29:12 ago)
+            Protocols started: 2022-10-17 15:22:31 UTC (01:26:52 ago)
+            Last configured: 2022-10-17 15:22:11 UTC (01:27:12 ago) by root
+             4:49PM  up 1:29, 0 users, load averages: 0.64, 0.55, 0.46
+    result:
+        True
+vmx2-lab:
+    ----------
+    comment:
+    out:
+        ----------
+        show system uptime:
+
+            Current time: 2022-10-17 16:49:24 UTC
+            Time Source:  LOCAL CLOCK
+            System booted: 2022-10-17 15:20:10 UTC (01:29:14 ago)
+            Protocols started: 2022-10-17 15:22:28 UTC (01:26:56 ago)
+            Last configured: 2022-10-17 15:22:09 UTC (01:27:15 ago) by root
+             4:49PM  up 1:29, 0 users, load averages: 0.51, 0.52, 0.46
+    result:
+        True
+root@salt-master:/#
+#+END_SRC
 
 ** 5. BGP Peers
 
