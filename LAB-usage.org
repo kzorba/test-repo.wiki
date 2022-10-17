@@ -55,7 +55,7 @@ phusion/baseimage          focal-1.2.0                      99244e721357   7 mon
 * Start the LAB
 vMX router startup is a bit long process and since we need to create 3 routers for our topology we will start and initialize the lab in steps, ensuring that each individual step  finishes properly before going to the next one. We use =labctl.sh= in all steps.
 
-** vMX routers
+** 1. vMX routers
 This is the most time consuming step in the lab startup and we need to make sure the routers are properly up and initialized before we proceed.
 You will need to place a valid junos image in =juniper-vmx/= directory and also a license (although vMX worked for the purposes of the lab even without a license in my environment)
 
@@ -128,13 +128,13 @@ For troubleshooting any problems or extra directions on requirements and JunOS i
 
 _Note_: In my development environment running Arch linux I had to issue the command =start-routers= twice, since the first time routers failed to start due to loop mount filesystem capability missing or loading the module later,
 
-** Sources of Truth
+** 2. Sources of Truth
 
-** Load data of peering sessions and prefixes
+** 3. Load data of peering sessions and prefixes
 
-** Salt
+** 4. Salt
 
-** BGP Peers
+** 5. BGP Peers
 
 * Tool Usage
 
