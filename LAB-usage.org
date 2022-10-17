@@ -163,7 +163,7 @@ kzorba@lab-holonet01:~/WorkingArea/bgp-te-tool$
 
 =labctl.sh status= should show a clean picture
 
-#+START_SRC
+#+BEGIN_SRC
 kzorba@lab-holonet01:~/WorkingArea/bgp-te-tool$ ./labctl.sh status
 CONTAINER ID        IMAGE               COMMAND             CREATED             STATUS              PORTS               NAMES
 kzorba@lab-holonet01:~/WorkingArea/bgp-te-tool$
