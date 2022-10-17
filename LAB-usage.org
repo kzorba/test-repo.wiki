@@ -11,7 +11,7 @@ kzorba:~/WorkingArea/bgp-te-tool ☀ main
 ❯ ./labctl.sh build
 ==> Building docker images for salt and gobgp
 *
-\* docker build -t kzorba/salt-master:focal-salt_3002-napalm_3.4.1p1 -f Dockerfile.salt-master .
+* docker build -t kzorba/salt-master:focal-salt_3002-napalm_3.4.1p1 -f Dockerfile.salt-master .
 *
 Sending build context to Docker daemon    896kB
 ...
@@ -25,12 +25,13 @@ Step 1/13 : FROM phusion/baseimage:focal-1.2.0
 ...
 Successfully built 89fa324e67da
 Successfully tagged kzorba/salt-proxy-minion:focal-salt_3002-napalm_3.4.1p1
+  *
 ** docker build -t kzorba/gobgp -f Dockerfile.gobgp .
 *
 Sending build context to Docker daemon    896kB
 Step 1/25 : FROM phusion/baseimage:focal-1.2.0
 ...
- ---> f571d8451a83
+---> f571d8451a83
 Successfully built f571d8451a83
 Successfully tagged kzorba/gobgp:latest
 ==> Done
@@ -52,6 +53,8 @@ phusion/baseimage          focal-1.2.0                      99244e721357   7 mon
 
 
 * Start the LAB
+vMX router startup is a bit long process and since we need to create 3 routers for our topology we will start and initialize the lab in steps, ensuring that each individual step  finishes properly before going to the next one. We use =labctl.sh= in all steps.
+
 ** vMX routers
 
 ** Sources of Truth
@@ -69,3 +72,99 @@ phusion/baseimage          focal-1.2.0                      99244e721357   7 mon
 ** Example scenaria
 
 * Stop the LAB
+We can shutdown the entire lab cleaning up all its resources using the =labctl.sh= script. This terminates all docker containers used in the environment, removes the docker networks and cleans up the local volumes created that store data for netbox and peering manager.
+
+#+BEGIN_SRC
+kzorba@lab-holonet01:~/WorkingArea/bgp-te-tool$ ./labctl.sh stop
+==> Shutting the lab down...
+Stopping proxy-vmx2-lab ... done
+Stopping proxy-vmx1-lab ... done
+Stopping proxy-vmx3-lab ... done
+Stopping salt-master    ... done
+Stopping b2b_c1-fr      ... done
+Stopping peer3_ix-fr    ... done
+Stopping peer2_ix-mf    ... done
+Stopping transit3-mf    ... done
+Stopping transit1-fr    ... done
+Stopping transit_c1-fr  ... done
+Stopping transit2-us    ... done
+Stopping peer1_pni-us   ... done
+Stopping peer1_ix-mf    ... done
+Stopping peer4_ix-fr    ... done
+Stopping peer1_ix-fr    ... done
+Stopping peer2_pni-us   ... done
+Stopping peer2_ix-fr    ... done
+Stopping vmx2-lab       ... done
+Stopping vmx1-lab       ... done
+Stopping vmx3-lab       ... done
+Removing proxy-vmx2-lab ... done
+Removing proxy-vmx1-lab ... done
+Removing proxy-vmx3-lab ... done
+Removing salt-master    ... done
+Removing b2b_c1-fr      ... done
+Removing peer3_ix-fr    ... done
+Removing peer2_ix-mf    ... done
+Removing transit3-mf    ... done
+Removing transit1-fr    ... done
+Removing transit_c1-fr  ... done
+Removing transit2-us    ... done
+Removing peer1_pni-us   ... done
+Removing peer1_ix-mf    ... done
+Removing peer4_ix-fr    ... done
+Removing peer1_ix-fr    ... done
+Removing peer2_pni-us   ... done
+Removing peer2_ix-fr    ... done
+Removing vmx2-lab       ... done
+Removing vmx1-lab       ... done
+Removing vmx3-lab       ... done
+Removing network 000_management
+Removing network 001_peerings
+Removing network 002_vnet1-p2p
+Removing network 004_vnet3-p2p
+Removing network 003_vnet2-p2p
+==> Stopping netbox...
+Stopping netbox-docker_netbox_1              ... done
+Stopping netbox-docker_netbox-worker_1       ... done
+Stopping netbox-docker_netbox-housekeeping_1 ... done
+Stopping netbox-docker_redis_1               ... done
+Stopping netbox-docker_postgres_1            ... done
+Stopping netbox-docker_redis-cache_1         ... done
+Removing netbox-docker_netbox_1              ... done
+Removing netbox-docker_netbox-worker_1       ... done
+Removing netbox-docker_netbox-housekeeping_1 ... done
+Removing netbox-docker_redis_1               ... done
+Removing netbox-docker_postgres_1            ... done
+Removing netbox-docker_redis-cache_1         ... done
+Removing network netbox-docker_default
+==> Stopping peering-manager...
+Stopping peering-manager-docker_peering-manager_1        ... done
+Stopping peering-manager-docker_peering-manager-worker_1 ... done
+Stopping peering-manager-docker_postgres_1               ... done
+Stopping peering-manager-docker_redis_1                  ... done
+Removing peering-manager-docker_peering-manager_1        ... done
+Removing peering-manager-docker_peering-manager-worker_1 ... done
+Removing peering-manager-docker_postgres_1               ... done
+Removing peering-manager-docker_redis_1                  ... done
+Removing network peering-manager-docker_default
+==> Cleaning up local volumes...
+Deleted Volumes:
+d01f460e71e3f5fe9bb05268d7c7a32487d8601f14e53458b146c85c46189ac4
+95420380cfd242d495761d9e205fcb43d69475ee6a6381eedd7a4e921a23387d
+peering-manager-docker_peering-manager-data
+peering-manager-docker_peering-manager-redis
+netbox-docker_netbox-media-files
+netbox-docker_netbox-postgres-data
+netbox-docker_netbox-redis-data
+
+Total reclaimed space: 157.1MB
+==> Done
+kzorba@lab-holonet01:~/WorkingArea/bgp-te-tool$
+#+END_SRC
+
+=labctl.sh status= should show a clean picture
+
+#+START_SRC
+kzorba@lab-holonet01:~/WorkingArea/bgp-te-tool$ ./labctl.sh status
+CONTAINER ID        IMAGE               COMMAND             CREATED             STATUS              PORTS               NAMES
+kzorba@lab-holonet01:~/WorkingArea/bgp-te-tool$
+#+END_SRC
