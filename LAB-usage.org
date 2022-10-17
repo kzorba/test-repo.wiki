@@ -93,6 +93,7 @@ Creating vmx2-lab ... done
 kzorba@lab-holonet01:~/WorkingArea/bgp-te-tool$
 #+END_SRC
 
+Router startup is a process that can take many minutes depending on the hardware.
 We can check realtime the logs of each individual vMX router using the command =docker logs -f=. A successful startup of a router can be seen in the docker logs after some time and looks like the following
 
 #+BEGIN_SRC
@@ -126,11 +127,121 @@ vMX vmx1-lab (v4:172.18.0.11 v6:fd00::11) 19.4R3 Lipae9AhqueeGhaf4ioPiet8       
 
 For troubleshooting any problems or extra directions on requirements and JunOS images, have a look at the documentation of [[https://github.com/Juniper/OpenJNPR-Container-vMX][OpenJNPR-Container-vMX]].
 
-_Note_: In my development environment running Arch linux I had to issue the command =start-routers= twice, since the first time routers failed to start due to loop mount filesystem capability missing or loading the module later,
+_*Note*_: In my development environment running Arch linux I had to issue the command =start-routers= twice, since the first time routers failed to start due to loop mount filesystem capability missing or loading the module later.
 
 ** 2. Sources of Truth
+As a next step, we need to start and initialize the sources of truth, which are actually the database systems we use in the tool to store the intended network state. The IPAM functionality of NETBOX is used to store the BGP announcement prefixes and Peering Manager is used to store all the details of the BGP peerings with third parties. The lab repository contains embedded versions of peering manager and netbox ready to be run as docker containers and introduced in the lab topology.
+
+#+BEGIN_SRC
+kzorba@lab-holonet01:~/WorkingArea/bgp-te-tool$ ./labctl.sh start-sot
+==> Starting netbox...
+Creating network "netbox-docker_default" with the default driver
+Creating volume "netbox-docker_netbox-media-files" with local driver
+Creating volume "netbox-docker_netbox-postgres-data" with local driver
+Creating volume "netbox-docker_netbox-redis-data" with local driver
+Creating netbox-docker_redis_1       ... done
+Creating netbox-docker_postgres_1    ... done
+Creating netbox-docker_redis-cache_1         ... done
+Creating netbox-docker_netbox-worker_1       ... done
+Creating netbox-docker_netbox-housekeeping_1 ... done
+Creating netbox-docker_netbox_1              ... done
+==> Starting peering-manager...
+Creating network "peering-manager-docker_default" with the default driver
+Creating volume "peering-manager-docker_peering-manager-data" with local driver
+Creating volume "peering-manager-docker_peering-manager-redis" with local driver
+Creating peering-manager-docker_redis_1    ... done
+Creating peering-manager-docker_postgres_1 ... done
+Creating peering-manager-docker_peering-manager-worker_1 ... done
+Creating peering-manager-docker_peering-manager_1        ... done
+kzorba@lab-holonet01:~/WorkingArea/bgp-te-tool$
+#+END_SRC
+
+We can always monitor the startup of individual docker containers using =docker logs -f= to check the startup of Peering Manager and NETBOX. It might take a few minutes for the systems to start.
+
+#+BEGIN_SRC
+kzorba@lab-holonet01:~/WorkingArea/bgp-te-tool$ docker logs -f netbox-docker_netbox_1
+...
+▶️  Running the startup script /opt/netbox/startup_scripts/420_providers.py
+▶️  Running the startup script /opt/netbox/startup_scripts/440_circuit_types.py
+▶️  Running the startup script /opt/netbox/startup_scripts/450_circuits.py
+✅ Initialisation is done.
+⏳ Waiting for control socket to be created... (1/10)
+2022/10/17 16:04:22 [warn] 6#6 Unit is running unprivileged, then it cannot use arbitrary user and group.
+2022/10/17 16:04:22 [info] 6#6 unit started
+2022/10/17 16:04:22 [info] 19#19 discovery started
+2022/10/17 16:04:22 [notice] 19#19 module: python 3.9.5 "/usr/lib/unit/modules/python3.unit.so"
+2022/10/17 16:04:22 [info] 6#6 controller started
+2022/10/17 16:04:22 [notice] 6#6 process 19 exited with code 0
+2022/10/17 16:04:22 [info] 21#21 router started
+2022/10/17 16:04:22 [info] 21#21 OpenSSL 1.1.1n  15 Mar 2022, 101010ef
+⚙️ Applying configuration from /etc/unit/nginx-unit.json
+2022/10/17 16:04:23 [info] 25#25 "netbox" application started
+✅ Unit configuration loaded successfully
+2022/10/17 16:04:27 [notice] 6#6 process 17 exited with code 0
+#+END_SRC
+
+#+BEGIN_SRC
+kzorba@lab-holonet01:~/WorkingArea/bgp-te-tool$ docker logs -f peering-manager-docker_peering-manager_1
+...
+▶️  Running the startup script /opt/peering-manager/startup_scripts/000_users.py
+▶️  Running the startup script /opt/peering-manager/startup_scripts/010_groups.py
+▶️  Running the startup script /opt/peering-manager/startup_scripts/020_tags.py
+⚙️  Loaded config '/etc/peering-manager/config/configuration.py'
+⚙️  Loaded config '/etc/peering-manager/config/extra.py'
+⚙️  Loaded config '/etc/peering-manager/config/logging.py'
+
+0 static files copied to '/opt/peering-manager/static', 300 unmodified.
+✅ Initialisation is done.
+⏳ Waiting for control socket to be created... (1/10)
+2022/10/17 16:01:38 [info] 6#6 unit started
+2022/10/17 16:01:38 [info] 19#19 discovery started
+2022/10/17 16:01:38 [notice] 19#19 module: python 3.9.5 "/usr/lib/unit/modules/python3.unit.so"
+2022/10/17 16:01:38 [info] 6#6 controller started
+2022/10/17 16:01:38 [notice] 6#6 process 19 exited with code 0
+2022/10/17 16:01:38 [info] 21#21 router started
+2022/10/17 16:01:38 [info] 21#21 OpenSSL 1.1.1q  5 Jul 2022, 1010111f
+⚠️  Applying configuration from /etc/unit/nginx-unit.json
+2022/10/17 16:01:39 [info] 25#25 "peeringmanager" application started
+✅ Unit configuration loaded successfully
+2022/10/17 16:01:43 [notice] 6#6 process 17 exited with code 0
+#+END_SRC
+
+At this stage, our routers and sources of truth should be up and running and we can verify the entire lab status with =labctl.sh=
+
+#+BEGIN_SRC
+kzorba@lab-holonet01:~/WorkingArea/bgp-te-tool$ ./labctl.sh status
+CONTAINER ID        IMAGE                                   COMMAND                  CREATED             STATUS              PORTS                                           NAMES
+003bfae9c76c        peeringmanager/peering-manager:v1.6     "/sbin/tini -- /opt/…"   8 minutes ago       Up 8 minutes        0.0.0.0:8080->8080/tcp                          peering-manager-docker_peering-manager_1
+c12b1e6849e9        peeringmanager/peering-manager:v1.6     "/sbin/tini -- /opt/…"   8 minutes ago       Up 8 minutes                                                        peering-manager-docker_peering-manager-worker_1
+1c1ad6173ddb        postgres:14-alpine                      "docker-entrypoint.s…"   8 minutes ago       Up 8 minutes        5432/tcp                                        peering-manager-docker_postgres_1
+bc82cc01056b        redis:6-alpine                          "docker-entrypoint.s…"   8 minutes ago       Up 8 minutes        6379/tcp                                        peering-manager-docker_redis_1
+bc96ddc665e0        netboxcommunity/netbox:v3.2-1.6.1       "/sbin/tini -- /opt/…"   8 minutes ago       Up 8 minutes        0.0.0.0:8000->8080/tcp                          netbox-docker_netbox_1
+c2326e78aed2        netboxcommunity/netbox:v3.2-1.6.1       "/sbin/tini -- /opt/…"   8 minutes ago       Up 8 minutes                                                        netbox-docker_netbox-worker_1
+487fc1dded23        netboxcommunity/netbox:v3.2-1.6.1       "/sbin/tini -- /opt/…"   8 minutes ago       Up 8 minutes                                                        netbox-docker_netbox-housekeeping_1
+6c724e21dee1        postgres:14-alpine                      "docker-entrypoint.s…"   8 minutes ago       Up 8 minutes        5432/tcp                                        netbox-docker_postgres_1
+ebb707be99e9        redis:6-alpine                          "docker-entrypoint.s…"   8 minutes ago       Up 8 minutes        6379/tcp                                        netbox-docker_redis-cache_1
+26ce1f955c3c        redis:6-alpine                          "docker-entrypoint.s…"   8 minutes ago       Up 8 minutes        6379/tcp                                        netbox-docker_redis_1
+e9fadbcd6e96        juniper/openjnpr-container-vmx:bionic   "/launch.sh"             About an hour ago   Up About an hour    0.0.0.0:32837->22/tcp, 0.0.0.0:32836->830/tcp   vmx2-lab
+292cab8671a7        juniper/openjnpr-container-vmx:bionic   "/launch.sh"             About an hour ago   Up About an hour    0.0.0.0:32835->22/tcp, 0.0.0.0:32834->830/tcp   vmx3-lab
+0ed191dbcd20        juniper/openjnpr-container-vmx:bionic   "/launch.sh"             About an hour ago   Up About an hour    0.0.0.0:32839->22/tcp, 0.0.0.0:32838->830/tcp   vmx1-lab
+vMX vmx2-lab (v4:172.18.0.12 v6:fd00::12) 19.4R3 eekie9Uaseir6xee8uuhah3e        ready
+vMX vmx3-lab (v4:172.18.0.13 v6:fd00::13) 19.4R3 shee1ohhahPhaekeDoShahha        ready
+vMX vmx1-lab (v4:172.18.0.11 v6:fd00::11) 19.4R3 Lipae9AhqueeGhaf4ioPiet8        ready
+kzorba@lab-holonet01:~/WorkingArea/bgp-te-tool$
+#+END_SRC
+
+Peering Manager and NETBOX should also be available using their web interfaces (in my case the server that runs the lab is named =lab-holonet01=)
+
+|------------------+------------------------|
+| Netbox:          | http://holonet01:8000/ |
+| Peering Manager: | http://holonet01:8080/ |
+|------------------+------------------------|
+
+You can login in each using the credentials admin/admin.
 
 ** 3. Load data of peering sessions and prefixes
+
+
 
 ** 4. Salt
 
