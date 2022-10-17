@@ -240,8 +240,77 @@ Peering Manager and NETBOX should also be available using their web interfaces (
 You can login in each using the credentials admin/admin.
 
 ** 3. Load data of peering sessions and prefixes
+We then load the data for BGP peerings and prefixes on the sources of truth we initialized in the previous section. This will provide us an initial network state that we can verify using the BGP automation tool plus experiment with in extra examples. The initial state is the one shown in the topology schema.
 
+=labctl.sh= is always our tool for the lab control
 
+#+BEGIN_SRC
+kzorba@lab-holonet01:~/WorkingArea/bgp-te-tool$ ./labctl.sh load-data
+*
+==> Loading data to netbox
+*
+
+[
+  {
+    "id": 1,
+    "url": "http://localhost:8000/api/ipam/rirs/1/",
+    "display": "SIMUL-AFRINIC",
+    "name": "SIMUL-AFRINIC",
+    "slug": "simul-afrinic",
+    "is_private": false,
+    "description": "",
+    "tags": [],
+    "custom_fields": {},
+    "created": "2022-10-17T16:24:51.967112Z",
+    "last_updated": "2022-10-17T16:24:51.967140Z"
+  },
+...
+*
+==> Loading of data to netbox finished
+*
+
+*
+==> Loading data to peering-manager
+*
+                                                          
+[                                                         
+  {                                                        
+    "id": 1,                                           
+    "display": "AS65000 - Local AS",                    
+    "asn": 65000,                                         
+    "name": "Local AS",                                    
+    "comments": "Our local AS",                            
+    "irr_as_set": null,                                   
+    "irr_as_set_peeringdb_sync": true,                  
+    "ipv6_max_prefixes": 0,
+    "ipv6_max_prefixes_peeringdb_sync": false,
+    "ipv4_max_prefixes": 0,
+    "ipv4_max_prefixes_peeringdb_sync": false,
+    "import_routing_policies": [],
+    "export_routing_policies": [],
+    "communities": [],
+    "prefixes": null,
+    "affiliated": true,
+    "tags": []
+  },
+...
+]                                                                      
+*                                                                      
+==> Loading of data to peering-manager finished                        
+*                                                          
+
+kzorba@lab-holonet01:~/WorkingArea/bgp-te-tool$
+#+END_SRC
+
+We can see the data loaded in the tools, via the web interfaces as the following screenshots demonstrate
+
+[[/images/netbox-screenshot-1.jpg]]
+
+[[/images/netbox-screenshot-2.jpg]]
+
+[[/images/peering-manager-screenshot-1.jpg]]
+
+[[/images/peering-manager-screenshot-2.jpg]]
 
 ** 4. Salt
 
