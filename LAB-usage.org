@@ -56,6 +56,77 @@ phusion/baseimage          focal-1.2.0                      99244e721357   7 mon
 vMX router startup is a bit long process and since we need to create 3 routers for our topology we will start and initialize the lab in steps, ensuring that each individual step  finishes properly before going to the next one. We use =labctl.sh= in all steps.
 
 ** vMX routers
+This is the most time consuming step in the lab startup and we need to make sure the routers are properly up and initialized before we proceed.
+You will need to place a valid junos image in =juniper-vmx/= directory and also a license (although vMX worked for the purposes of the lab even without a license in my environment)
+
+#+BEGIN_SRC
+kzorba@lab-holonet01:~/WorkingArea/bgp-te-tool$ ls -al juniper-vmx/
+total 1346508
+drwxrwxr-x  2 kzorba kzorba       4096 Oct 10 14:56 .
+drwxrwxr-x 14 kzorba kzorba       4096 Oct 17 15:13 ..
+-rwxrwxr-x  1 kzorba kzorba        842 Oct 10 14:54 getpass.sh
+-rw-rw-r--  1 kzorba kzorba        734 Oct 10 14:54 id_rsa.pub
+-rw-r--r--  1 kzorba kzorba 1378746368 Oct  6 15:50 junos-vmx-x86-64-19.4R3-S6.1.qcow2
+                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+lrwxrwxrwx  1 kzorba kzorba         27 Oct  6 15:50 license.txt -> vMX_10G_Premium_license.txt
+-rw-rw-r--  1 kzorba kzorba       1835 Oct  6 15:50 vMX_10G_Premium_license.txt
+-rw-rw-r--  1 kzorba kzorba      18839 Oct 10 14:54 vmx1-lab.conf
+-rw-rw-r--  1 kzorba kzorba      15182 Oct 10 14:54 vmx2-lab.conf
+-rw-rw-r--  1 kzorba kzorba      15788 Oct 10 14:54 vmx3-lab.conf
+kzorba@lab-holonet01:~/WorkingArea/bgp-te-tool$
+#+END_SRC
+
+Start the routers in the topology using =labctl.sh=
+
+#+BEGIN_SRC
+kzorba@lab-holonet01:~/WorkingArea/bgp-te-tool$ ./labctl.sh start-routers
+==> Starting routers...
+==> Check status with ./labctl.sh router-check
+Creating network "000_management" with driver "bridge"
+Creating network "001_peerings" with driver "bridge"
+Creating network "002_vnet1-p2p" with driver "bridge"
+Creating network "004_vnet3-p2p" with driver "bridge"
+Creating network "003_vnet2-p2p" with driver "bridge"
+Creating vmx1-lab ... done
+Creating vmx3-lab ... done
+Creating vmx2-lab ... done
+kzorba@lab-holonet01:~/WorkingArea/bgp-te-tool$
+#+END_SRC
+
+We can check realtime the logs of each individual vMX router using the command =docker logs -f=. A successful startup of a router can be seen in the docker logs after some time and looks like the following
+
+#+BEGIN_SRC
+kzorba@lab-holonet01:~$ docker logs -f vmx1-lab
+...
+FIPS Self-tests for AES-GCM Decrypt:PASSED
+FIPS Self-tests for SHA-1:PASSED
+FIPS Self-tests for HMAC-SHA-1:PASSED
+FIPS Self-tests for SHA-2-256:PASSED
+FIPS Self-tests for HMAC-SHA-2-256:PASSED
+FIPS Self-tests for RSA Encrypt/Decrypt:PASSED
+FIPS Self-tests for RSA Sign/Verify:PASSED
+
+RPIO: FIPS:handle_command:RIOT/RPIO received FIPS command
+
+HOSTIF: Accepted connectionRUNTIME: Detected port 0 status changed to UP
+
+RUNTIME: Detected port 1 status changed to UP
+
+RUNTIME: Detected port 2 status changed to UP
+#+END_SRC
+
+To avoid looking continuously in the router logs, an easier check is implemented via =labctl.sh=. Look for the string =ready= in the end of the line for each router.
+
+#+BEGIN_SRC
+kzorba@lab-holonet01:~/WorkingArea/bgp-te-tool$ ./labctl.sh router-check
+vMX vmx2-lab (v4:172.18.0.12 v6:fd00::12) 19.4R3 eekie9Uaseir6xee8uuhah3e        ready
+vMX vmx3-lab (v4:172.18.0.13 v6:fd00::13) 19.4R3 shee1ohhahPhaekeDoShahha        ready
+vMX vmx1-lab (v4:172.18.0.11 v6:fd00::11) 19.4R3 Lipae9AhqueeGhaf4ioPiet8        ready
+#+END_SRC
+
+For troubleshooting any problems or extra directions on requirements and JunOS images, have a look at the documentation of [[https://github.com/Juniper/OpenJNPR-Container-vMX][OpenJNPR-Container-vMX]].
+
+_Note_: In my development environment running Arch linux I had to issue the command =start-routers= twice, since the first time routers failed to start due to loop mount filesystem capability missing or loading the module later,
 
 ** Sources of Truth
 
