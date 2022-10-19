@@ -313,7 +313,7 @@ We can see the data loaded in the tools, via the web interfaces as the following
 [[/images/peering-manager-screenshot-2.jpg]]
 
 ** 4. Salt
-Salt is used as the configuration management / orchestration engine of the tool. It is responsible to get the intended network state from the sources of truth, generate and apply the proper configuration in the routers. The configuration will create the BGP peerings, the relevant policies and the tagged aggregate routes, actually enforcing our  intend in the BGP announcements.
+Salt is used as the configuration management / orchestration engine of the tool. It is responsible to get the intended network state from the sources of truth, generate and apply the proper configuration in the routers. The configuration will create the BGP peerings, the relevant policies and the tagged aggregate routes, actually enforcing our intent in the BGP announcements.
 
 Salt requires one master container plus one proxy container for each router that will be manipulated via the tool.
 
@@ -608,14 +608,124 @@ root@salt-master:/#
 
 Many lines of configuration will be pushed on each of the lab routers. This configuration will implement
 
-a) the BGP peerings
-b) the BGP out-bound policies applied to each peering
-c) the aggregate routes with the relevant tagging with large communities that will be our announcements to the third-party ASes.
+- the BGP peerings
+- the BGP out-bound policies applied to each peering
+- the aggregate routes with the relevant tagging with large communities that will be our announcements to the third-party ASes.
 
 *** Check the initial state
+All BGP peerings with the third parties should now be established. As an example here are the sessions of vmx1-lab
 
+#+BEGIN_SRC
+user@vmx1-lab> show bgp summary instance NET
+Threading mode: BGP I/O
+Groups: 11 Peers: 13 Down peers: 0
+Table          Tot Paths  Act Paths Suppressed    History Damp State    Pending
+NET.inet.0
+                       6          4          0          0          0          0
+NET.inet6.0
+                       6          4          0          0          0          0
+NET.mdt.0
+                       0          0          0          0          0          0
+Peer                     AS      InPkt     OutPkt    OutQ   Flaps Last Up/Dwn State|#Active/Received/Accepted/Damped...
+192.168.100.110       65100        203        219       0       0     1:40:37 Establ
+  NET.inet.0: 0/0/0/0
+192.168.100.111       65200        203        219       0       0     1:40:42 Establ
+  NET.inet.0: 0/0/0/0
+192.168.100.112       65201        203        219       0       0     1:40:35 Establ
+  NET.inet.0: 0/0/0/0
+192.168.100.113       65202        202        219       0       0     1:40:46 Establ
+  NET.inet.0: 0/0/0/0
+192.168.100.114       65203        203        219       0       0     1:40:38 Establ
+  NET.inet.0: 0/0/0/0
+192.168.100.116       65400        293        316       0       0     2:25:59 Establ
+  NET.inet.0: 0/0/0/0
+192.168.100.117  4227132000        294        318       0       0     2:26:02 Establ
+  NET.inet.0: 0/0/0/0
+fd00:100::110         65100        202        219       0       0     1:40:42 Establ
+  NET.inet6.0: 0/0/0/0
+fd00:100::111         65200        203        219       0       0     1:40:41 Establ
+  NET.inet6.0: 0/0/0/0
+fd00:100::112         65201        203        219       0       0     1:40:47 Establ
+  NET.inet6.0: 0/0/0/0
+fd00:100::113         65202        203        219       0       0     1:40:45 Establ
+  NET.inet6.0: 0/0/0/0
+fd00:100::116         65400        293        316       0       0     2:25:58 Establ
+  NET.inet6.0: 0/0/0/0
+fd00:100::117    4227132000        294        318       0       0     2:26:00 Establ
+  NET.inet6.0: 0/0/0/0
+#+END_SRC
+
+Here is our intended policy per announcement prefix. This is stored in the IPAM section of NETBOX, using large communities as tags in the individual prefixes (and aggregates).
+
+|--------------------+-------------------------------------------+------------------------------|
+| Prefix             | Tagging                                   | Description                  |
+|--------------------+-------------------------------------------+------------------------------|
+| 100.65.0.0/16      | 65000:3:1999 65000:400:250 65000:40:65202 | Lab GP v4 allocation         |
+| 100.75.0.0/16      | 65000:3:1999 65000:400:250 65000:602:663  | Lab MQ v4 allocation         |
+| 100.85.0.0/16      | 65000:3:1999 65000:400:250 65000:602:663  | Lab GF v4 allocation         |
+| 100.95.0.0/16      | 65000:3:1999 65000:400:250                | Lab MF v4 allocation         |
+| 100.105.0.0/16     | 65000:3:1999 65000:400:663 65000:400:840  | Lab FR v4 allocation         |
+| 100.105.0.0/24     | 65000:3:1999 65000:400:663 65000:400:840  | Lab FR Directly attached LAN |
+| 2001:db8:2000::/36 | 65000:3:1999 65000:400:663 65000:400:840  | Lab FR v6 range              |
+| 2001:db8:3000::/36 | 65000:3:1999 65000:400:250                | Lab MF v6 range              |
+| 2001:db8:4000::/36 | 65000:3:1999 65000:400:250 65000:40:65202 | Lab GP v6 range              |
+| 2001:db8:5000::/36 | 65000:3:1999 65000:400:250 65000:602:663  | Lab MQ v6 range              |
+| 2001:db8:6000::/36 | 65000:3:1999 65000:400:250 65000:602:663  | Lab GF v6 range              |
+|--------------------+-------------------------------------------+------------------------------|
+
+The exact community semantics can be seen in [[https://github.com/kzorba/test-repo/wiki/BGP-communities-reference][BGP communities reference]]. Let us focus on a specific example
+
+100.85.0.0/16, according to its tagging is an announcement that should not be advertised in FR location and should be prepended twice in MF location. By 'location' we mean all peerings in a specific location each router belongs to.
+
+We can verify how this announcement is seen by each peer, verifying that our policy intent is actually implemented.
+
+*Announcements as seen from transit1-fr (FR)*
+
+#+BEGIN_SRC
+kzorba@lab-holonet01:~/WorkingArea/bgp-te-tool$ docker exec -ti transit1-fr /bin/bash -c "gobgp neighbor 192.168.100.10 adj-in"
+   ID  Network              Next Hop             AS_PATH              Age        Attrs
+   0   100.105.0.0/24       192.168.100.10       65000                02:16:43   [{Origin: i}]
+   0   100.105.0.0/16       192.168.100.10       65000                02:16:43   [{Origin: i}]
+#+END_SRC
+
+*Announcements as seen from peer1_ix-fr (FR)*
+
+#+BEGIN_SRC
+kzorba@lab-holonet01:~/WorkingArea/bgp-te-tool$ docker exec -ti peer1_ix-fr /bin/bash -c "gobgp neighbor 192.168.100.10 adj-in"
+   ID  Network              Next Hop             AS_PATH              Age        Attrs
+   0   100.105.0.0/16       192.168.100.10       65000                02:18:16   [{Origin: i}]
+#+END_SRC
+
+*Announcements as seen from transit2-us (US)*
+
+#+BEGIN_SRC
+kzorba@lab-holonet01:~/WorkingArea/bgp-te-tool$ docker exec -ti transit2-us /bin/bash -c "gobgp neighbor 192.168.100.20 adj-in"
+   ID  Network              Next Hop             AS_PATH              Age        Attrs
+   0   100.65.0.0/16        192.168.100.20       65000                02:22:18   [{Origin: i}]
+   0   100.75.0.0/16        192.168.100.20       65000                02:22:18   [{Origin: i}]
+   0   100.85.0.0/16        192.168.100.20       65000                02:22:18   [{Origin: i}]
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   0   100.95.0.0/16        192.168.100.20       65000                02:22:18   [{Origin: i}]
+#+END_SRC
+
+*Announcements as seen from transit3-mf (MF)*
+
+#+BEGIN_SRC
+kzorba@lab-holonet01:~/WorkingArea/bgp-te-tool$ docker exec -ti transit3-mf /bin/bash -c "gobgp neighbor 192.168.100.30 adj-in"
+   ID  Network              Next Hop             AS_PATH              Age        Attrs
+   0   100.65.0.0/16        192.168.100.30       65000                02:24:01   [{Origin: i}]
+   0   100.75.0.0/16        192.168.100.30       65000 65000 65000    02:24:01   [{Origin: i}]
+   0   100.85.0.0/16        192.168.100.30       65000 65000 65000    02:24:01   [{Origin: i}]
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   0   100.95.0.0/16        192.168.100.30       65000                02:24:01   [{Origin: i}]
+#+END_SRC
+
+We can continue like that for all peers in our topology and verify how each prefix is announced to each one of them.
 
 ** Example scenaria
+
+
+
 
 * Stop the LAB
 We can shutdown the entire lab cleaning up all its resources using the =labctl.sh= script. This terminates all docker containers used in the environment, removes the docker networks and cleans up the local volumes created that store data for netbox and peering manager.
