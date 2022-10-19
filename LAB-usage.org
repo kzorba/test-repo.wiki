@@ -150,7 +150,7 @@ vMX vmx1-lab (v4:172.18.0.11 v6:fd00::11) 19.4R3 Lipae9AhqueeGhaf4ioPiet8       
 
 For troubleshooting any problems or extra directions on requirements and JunOS images, have a look at the documentation of [[https://github.com/Juniper/OpenJNPR-Container-vMX][OpenJNPR-Container-vMX]].
 
-*Note:* In my development environment running Arch linux I had to issue the command =start-routers= twice, since the first time routers failed to start due to loop mount filesystem capability missing or loading the module later.
+_*Note:*_ In my development environment running Arch linux I had to issue the command =start-routers= twice, since the first time routers failed to start due to loop mount filesystem capability missing or loading the module later.
 
 ** 2. Sources of Truth
 As a next step, we need to start and initialize the sources of truth, which are actually the database systems we use in the tool to store the intended network state. The IPAM functionality of NETBOX is used to store the BGP announcement prefixes and Peering Manager is used to store all the details of the BGP peerings with third parties. The lab repository contains embedded versions of peering manager and netbox ready to be run as docker containers and introduced in the lab topology.
@@ -253,7 +253,7 @@ vMX vmx1-lab (v4:172.18.0.11 v6:fd00::11) 19.4R3 Lipae9AhqueeGhaf4ioPiet8       
 kzorba@lab-holonet01:~/WorkingArea/bgp-te-tool$
 #+END_SRC
 
-Peering Manager and NETBOX should also be available using their web interfaces (in my case the server that runs the lab is named =lab-holonet01=)
+Peering Manager and NETBOX should also be available using their web interfaces (in my case the server that runs the lab is named =holonet01=)
 
 |------------------+------------------------|
 | Netbox:          | http://holonet01:8000/ |
