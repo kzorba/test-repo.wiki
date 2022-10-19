@@ -607,6 +607,7 @@ root@salt-master:/#
 #+END_SRC
 
 Many lines of configuration will be pushed on each of the lab routers. This configuration will implement
+
 a) the BGP peerings
 b) the BGP out-bound policies applied to each peering
 c) the aggregate routes with the relevant tagging with large communities that will be our announcements to the third-party ASes.
