@@ -127,7 +127,7 @@ vMX vmx1-lab (v4:172.18.0.11 v6:fd00::11) 19.4R3 Lipae9AhqueeGhaf4ioPiet8       
 
 For troubleshooting any problems or extra directions on requirements and JunOS images, have a look at the documentation of [[https://github.com/Juniper/OpenJNPR-Container-vMX][OpenJNPR-Container-vMX]].
 
-_*Note*_: In my development environment running Arch linux I had to issue the command =start-routers= twice, since the first time routers failed to start due to loop mount filesystem capability missing or loading the module later.
+*Note:* In my development environment running Arch linux I had to issue the command =start-routers= twice, since the first time routers failed to start due to loop mount filesystem capability missing or loading the module later.
 
 ** 2. Sources of Truth
 As a next step, we need to start and initialize the sources of truth, which are actually the database systems we use in the tool to store the intended network state. The IPAM functionality of NETBOX is used to store the BGP announcement prefixes and Peering Manager is used to store all the details of the BGP peerings with third parties. The lab repository contains embedded versions of peering manager and netbox ready to be run as docker containers and introduced in the lab topology.
@@ -405,10 +405,68 @@ root@salt-master:/#
 #+END_SRC
 
 ** 5. BGP Peers
+Before we can demonstrate the tool usage, the final piece missing in the lab environment is the BGP speakers (peers) in our topology. Each BGP speaker is represented as a separate docker container that packages a =gobgp= on a minimal Ubuntu linux system using [[https://github.com/phusion/baseimage-docker][baseimage-docker]].
+
+#+BEGIN_SRC
+kzorba@lab-holonet01:~/WorkingArea/bgp-te-tool$ ./labctl.sh start-peers
+==> Starting BGP peers in topology
+==> Starting simulated external and customer peers...
+Creating peer3_ix-fr ...
+Creating peer1_ix-mf ...
+Creating peer2_ix-fr ...
+Creating peer1_pni-us ...
+Creating transit2-us  ...
+Creating transit_c1-fr ...
+Creating peer3_ix-fr   ... done
+Creating peer1_ix-mf   ... done
+Creating peer2_ix-fr   ... done
+Creating peer1_pni-us  ... done
+Creating transit2-us   ... done
+Creating transit_c1-fr ... done
+Creating transit1-fr   ... done
+Creating peer1_ix-fr   ... done
+Creating peer2_pni-us  ... done
+Creating b2b_c1-fr     ... done
+Creating peer4_ix-fr   ... done
+Creating peer2_ix-mf   ... done
+Creating transit3-mf   ... done
+kzorba@lab-holonet01:~/WorkingArea/bgp-te-tool$
+#+END_SRC
+
+The simulated peers represent transit providers, customers and bilateral peers of our simulated ISP network as shown in the lab topology diagram.
+
+We have a couple of customers attached to vmx1-lab in our topology (b2b_c1-fr represents a business customer in FR and transit_c1-fr represents a transit customer with its own ASN and IP resources). Since vmx1-lab is preconfigured for these peerings we can verify that they are up by connecting on vmx1-lab and issuing the relevant JunOS command:
+
+#+BEGIN_SRC
+user@vmx1-lab> show bgp summary instance NET
+Threading mode: BGP I/O
+Groups: 2 Peers: 4 Down peers: 0
+Table          Tot Paths  Act Paths Suppressed    History Damp State    Pending
+NET.inet.0
+                       6          4          0          0          0          0
+NET.inet6.0
+                       6          4          0          0          0          0
+NET.mdt.0
+                       0          0          0          0          0          0
+Peer                     AS      InPkt     OutPkt    OutQ   Flaps Last Up/Dwn State|#Active/Received/Accepted/Damped...
+192.168.100.116       65400          5          5       0       0        1:35 Establ
+  NET.inet.0: 0/0/0/0
+192.168.100.117  4227132000          5          5       0       0        1:38 Establ
+  NET.inet.0: 0/0/0/0
+fd00:100::116         65400          5          5       0       0        1:34 Establ
+  NET.inet6.0: 0/0/0/0
+fd00:100::117    4227132000          5          5       0       0        1:36 Establ
+  NET.inet6.0: 0/0/0/0
+
+user@vmx1-lab>
+#+END_SRC
+
+=labctl.sh status= should now show a lot of docker containers in our lab topology and everything should be now ready to start experimenting with the bgp-te-tool using our initial network state.
 
 * Tool Usage
+** Connecting to the routers
 
-** Announcement status
+** Initial state - Announcement status
 
 ** Example scenaria
 

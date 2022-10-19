@@ -34,6 +34,7 @@ The main ideas are:
 
 Based on these ideas the following tools and standards were selected:
 
+- [[https://github.com/netbox-community/netbox][NETBOX]] as source of truth for the BGP announcement prefixes (IPAM).
 - [[https://peering-manager.net/][Peering Manager]] as source of truth for the information of BGP peerings.
 - [[https://saltproject.io/][Salt]] as a configuration management / orchestration engine.
 - [[https://www.rfc-editor.org/rfc/rfc8092.html][BGP large communities]]  to express the policies per prefix. Design inspired from [[https://www.rfc-editor.org/rfc/rfc8195][Use of BGP Large Communities]].
