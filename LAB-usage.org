@@ -510,11 +510,109 @@ vmx2-lab:
 
 
 *** Apply our initial state
-Using =salt '*' state.apply *test=true*=
+Using salt '*' state.apply *test=true* you can see what is the configuration diff that will be applied to each router without actually applying it. [test=true] can be used in all cases to see what are the changes that will be applied if you do not use it.
+In our case we will apply the initial state as contained in our sources of truth by pushing the configuration to the routers.
 
 #+BEGIN_SRC
-
+root@salt-master:/# salt '*' state.apply
+vmx2-lab:
+----------
+          ID: Configure BGP announcements
+    Function: netconfig.managed
+      Result: True
+     Comment: Configuration changed!
+     Started: 11:34:47.331954
+    Duration: 4660.921 ms
+     Changes:
+              ----------
+              diff:
+                  [edit groups BGP-ANNOUNCEMENTS routing-instances NET routing-options rib NET.inet.0]
+...
+----------
+          ID: Configure eBGP peerings
+    Function: netconfig.managed        
+      Result: True          
+     Comment: Configuration changed!                                                   
+     Started: 11:34:51.993169                  
+    Duration: 3600.599 ms
+     Changes:   
+              ----------
+              diff:
+                  [edit groups eBGP-PEERINGS routing-instances NET protocols bgp]
+...
+Summary for vmx2-lab
+------------
+Succeeded: 2 (changed=2)                                              
+Failed: 0
+------------                                                                                                        
+Total states run:     2                                                                                          
+Total run time: 8.262s
+vmx3-lab:
+----------
+          ID: Configure BGP announcements
+    Function: netconfig.managed
+      Result: True
+     Comment: Configuration changed!
+     Started: 11:34:47.516339
+    Duration: 4934.331 ms
+     Changes:
+              ----------
+...
+----------                                                                                                  
+          ID: Configure eBGP peerings      
+    Function: netconfig.managed                  
+      Result: True                 
+     Comment: Configuration changed!                                                   
+     Started: 11:34:52.451030                      
+    Duration: 3524.478 ms                 
+     Changes:                                    
+              ----------                                                                                   
+              diff:
+...
+Summary for vmx3-lab                                                                                      
+------------
+Succeeded: 2 (changed=2)
+Failed:    0
+------------
+Total states run:     2
+Total run time:   8.459 s
+vmx1-lab:
+----------
+          ID: Configure BGP announcements
+    Function: netconfig.managed
+      Result: True
+     Comment: Configuration changed!
+     Started: 11:34:47.315340
+    Duration: 4768.935 ms
+     Changes:
+...
+----------                                                                                                     
+          ID: Configure eBGP peerings      
+    Function: netconfig.managed                  
+      Result: True                 
+     Comment: Configuration changed!                                                   
+     Started: 11:34:52.084553                      
+    Duration: 3965.238 ms                 
+     Changes:                                    
+              ----------
+...
+Summary for vmx1-lab                                                                                   
+------------                                                                                                   
+Succeeded: 2 (changed=2)                                                                               
+Failed:    0                                                                                                   
+------------                                                                                                   
+Total states run:     2                                                                                                
+Total run time:   8.734s
+root@salt-master:/#
 #+END_SRC
+
+Many lines of configuration will be pushed on each of the lab routers. This configuration will implement
+a) the BGP peerings
+b) the BGP out-bound policies applied to each peering
+c) the aggregate routes with the relevant tagging with large communities that will be our announcements to the third-party ASes.
+
+*** Check the initial state
+
 
 ** Example scenaria
 
