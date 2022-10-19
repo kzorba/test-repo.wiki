@@ -723,8 +723,229 @@ kzorba@lab-holonet01:~/WorkingArea/bgp-te-tool$ docker exec -ti transit3-mf /bin
 We can continue like that for all peers in our topology and verify how each prefix is announced to each one of them.
 
 ** Example scenaria
+We can experiment with all kinds of policies plus creation / activation / deactivation of individual peerings.
 
+*** Peering Deactivation
 
+As a first example, we deactivate the v4 peering with transit1-fr on peering manager (uncheck the box 'Enabled' in the peering). After that we test the result of the configuration
+
+#+BEGIN_SRC
+root@salt-master:/# salt vmx1-lab state.apply test=true
+vmx1-lab:
+----------
+          ID: Configure BGP announcements
+    Function: netconfig.managed
+      Result: True
+     Comment: Configuration discarded.
+     Started: 14:14:42.471960
+    Duration: 835.812 ms
+     Changes:
+----------
+          ID: Configure eBGP peerings
+    Function: netconfig.managed
+      Result: None
+     Comment: Configuration discarded.
+
+              Configuration diff:
+
+              [edit groups eBGP-PEERINGS routing-instances NET protocols bgp group TRANSIT1]
+              !         inactive: neighbor 192.168.100.110 { ... }
+     Started: 14:14:43.308232
+    Duration: 1424.024 ms
+     Changes:
+
+Summary for vmx1-lab
+------------
+Succeeded: 2 (unchanged=1)
+Failed:    0
+------------
+Total states run:     2
+Total run time:   2.260 s
+#+END_SRC
+
+And apply it
+
+#+BEGIN_SRC
+root@salt-master:/# salt vmx1-lab state.apply
+vmx1-lab:
+----------
+          ID: Configure BGP announcements
+    Function: netconfig.managed
+      Result: True
+     Comment: Already configured.
+     Started: 14:16:49.652625
+    Duration: 1533.001 ms
+     Changes:
+----------
+          ID: Configure eBGP peerings
+    Function: netconfig.managed
+      Result: True
+     Comment: Configuration changed!
+     Started: 14:16:51.185912
+    Duration: 4036.535 ms
+     Changes:
+              ----------
+              diff:
+                  [edit groups eBGP-PEERINGS routing-instances NET protocols bgp group TRANSIT1]
+                  !         inactive: neighbor 192.168.100.110 { ... }
+
+Summary for vmx1-lab
+------------
+Succeeded: 2 (changed=1)
+Failed:    0
+------------
+Total states run:     2
+Total run time:   5.570 s
+#+END_SRC
+
+The peering no longer appears on vmx1-lab
+
+#+BEGIN_SRC
+user@vmx1-lab> show bgp summary instance NET | match 192.168.100.110
+
+user@vmx1-lab>
+#+END_SRC
+
+*** Change announcement policy of a prefix
+
+In this example we will change the announcement policy of the v6 prefix =2001:db8:6000::/36=.
+Instead of prepending x2 in MF we would like to completely supress the announcement to MF.
+
+|------------------------------------------+------------------------------------------|
+| Original tags                            | New tags                                 |
+|------------------------------------------+------------------------------------------|
+| 65000:3:1999 65000:400:250 65000:602:663 | 65000:3:1999 65000:400:250 65000:400:663 |
+|------------------------------------------+------------------------------------------|
+
+We make the tagging change on the prefix in NETBOX. Here is the configuration change applied via salt:
+
+#+BEGIN_SRC
+root@salt-master:/# salt '*' state.apply
+vmx3-lab:
+----------
+          ID: Configure BGP announcements
+    Function: netconfig.managed
+      Result: True
+     Comment: Configuration changed!
+     Started: 14:32:34.705790
+    Duration: 3252.189 ms
+     Changes:
+              ----------
+              diff:
+                  [edit groups BGP-ANNOUNCEMENTS routing-instances NET routing-options rib NET.inet6.0 static route 2001:db8:6000::/36]
+                  -        community [ large:65000:3:1999 large:65000:400:250 large:65000:602:663 ];
+                  +        community [ large:65000:3:1999 large:65000:400:250 large:65000:400:663 ];
+----------
+          ID: Configure eBGP peerings
+    Function: netconfig.managed
+      Result: True
+     Comment: Already configured.
+     Started: 14:32:37.958276
+    Duration: 1067.757 ms
+     Changes:
+
+Summary for vmx3-lab
+------------
+Succeeded: 2 (changed=1)
+Failed:    0
+------------
+Total states run:     2
+Total run time:   4.320 s
+vmx2-lab:
+----------
+          ID: Configure BGP announcements
+    Function: netconfig.managed
+      Result: True
+     Comment: Configuration changed!
+     Started: 14:32:34.948551
+    Duration: 3210.895 ms
+     Changes:
+              ----------
+              diff:
+                  [edit groups BGP-ANNOUNCEMENTS routing-instances NET routing-options rib NET.inet6.0 static route 2001:db8:6000::/36]
+                  -        community [ large:65000:3:1999 large:65000:400:250 large:65000:602:663 ];
+                  +        community [ large:65000:3:1999 large:65000:400:250 large:65000:400:663 ];
+----------
+          ID: Configure eBGP peerings
+    Function: netconfig.managed
+      Result: True
+     Comment: Already configured.
+     Started: 14:32:38.159786
+    Duration: 1202.503 ms
+     Changes:
+
+Summary for vmx2-lab
+------------
+Succeeded: 2 (changed=1)
+Failed:    0
+------------
+Total states run:     2
+Total run time:   4.413 s
+vmx1-lab:
+----------
+          ID: Configure BGP announcements
+    Function: netconfig.managed
+      Result: True
+     Comment: Configuration changed!
+     Started: 14:32:34.729289
+    Duration: 3239.703 ms
+     Changes:
+              ----------
+              diff:
+                  [edit groups BGP-ANNOUNCEMENTS routing-instances NET routing-options rib NET.inet6.0 static route 2001:db8:6000::/36]
+                  -        community [ large:65000:3:1999 large:65000:400:250 large:65000:602:663 ];
+                  +        community [ large:65000:3:1999 large:65000:400:250 large:65000:400:663 ];
+----------
+          ID: Configure eBGP peerings
+    Function: netconfig.managed
+      Result: True
+     Comment: Already configured.
+     Started: 14:32:37.969331
+    Duration: 1442.029 ms
+     Changes:
+
+Summary for vmx1-lab
+------------
+Succeeded: 2 (changed=1)
+Failed:    0
+------------
+Total states run:     2
+Total run time:   4.682 s
+#+END_SRC
+
+Now we can verify that the prefix no longer appears in announcements to MF:
+
+#+BEGIN_SRC
+kzorba@lab-holonet01:~/WorkingArea/bgp-te-tool$ docker exec -ti transit3-mf /bin/bash -c "gobgp neighbor fd00:100::30 adj-in"
+   ID  Network              Next Hop             AS_PATH              Age        Attrs
+   0   2001:db8:3000::/36   fd00:100::30         65000                03:02:14   [{Origin: i}]
+   0   2001:db8:4000::/36   fd00:100::30         65000                03:02:14   [{Origin: i}]
+   0   2001:db8:5000::/36   fd00:100::30         65000 65000 65000    03:02:14   [{Origin: i}]
+
+kzorba@lab-holonet01:~/WorkingArea/bgp-te-tool$ docker exec -ti peer1_ix-mf /bin/bash -c "gobgp neighbor fd00:100::30 adj-in"
+   ID  Network              Next Hop             AS_PATH              Age        Attrs
+   0   2001:db8:3000::/36   fd00:100::30         65000                03:04:01   [{Origin: i}]
+   0   2001:db8:5000::/36   fd00:100::30         65000 65000 65000    03:04:01   [{Origin: i}]
+#+END_SRC
+
+If we put the tagging back as it was and re-apply the state via salt, we get the following announcement behavior:
+
+#+BEGIN_SRC
+kzorba@lab-holonet01:~/WorkingArea/bgp-te-tool$ docker exec -ti transit3-mf /bin/bash -c "gobgp neighbor fd00:100::30 adj-in"
+   ID  Network              Next Hop             AS_PATH              Age        Attrs
+   0   2001:db8:3000::/36   fd00:100::30         65000                03:07:53   [{Origin: i}]
+   0   2001:db8:4000::/36   fd00:100::30         65000                03:07:53   [{Origin: i}]
+   0   2001:db8:5000::/36   fd00:100::30         65000 65000 65000    03:07:53   [{Origin: i}]
+   0   2001:db8:6000::/36   fd00:100::30         65000 65000 65000    00:00:53   [{Origin: i}]
+
+kzorba@lab-holonet01:~/WorkingArea/bgp-te-tool$ docker exec -ti peer1_ix-mf /bin/bash -c "gobgp neighbor fd00:100::30 adj-in"
+   ID  Network              Next Hop             AS_PATH              Age        Attrs
+   0   2001:db8:3000::/36   fd00:100::30         65000                03:08:10   [{Origin: i}]
+   0   2001:db8:5000::/36   fd00:100::30         65000 65000 65000    03:08:10   [{Origin: i}]
+   0   2001:db8:6000::/36   fd00:100::30         65000 65000 65000    00:01:06   [{Origin: i}]
+#+END_SRC
+
+Feel free to experiment with any other scenario in the LAB.
 
 
 * Stop the LAB
