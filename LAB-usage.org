@@ -512,7 +512,7 @@ After connecting to each router you can issue all JunOS commands. =show configur
 ** Initial state - Announcement status
 We will now apply the initial state of our network. This is the state contained in the sources of truth (BGP peerings plus announcement prefixes). We will need to connect to the salt-master and apply the relevant salt states.
 
-*** Connect to the salt-master
+*** 1. Connect to the salt-master
 #+BEGIN_SRC
 kzorba@lab-holonet01:~/WorkingArea/bgp-te-tool$ docker exec -ti salt-master /bin/bash
 root@salt-master:/# salt '*' net.connected
@@ -532,7 +532,7 @@ vmx2-lab:
 
 
 
-*** Apply our initial state
+*** 2. Apply our initial state
 Using salt '*' state.apply *test=true* you can see what is the configuration diff that will be applied to each router without actually applying it. [test=true] can be used in all cases to see what are the changes that will be applied if you do not use it.
 In our case we will apply the initial state as contained in our sources of truth by pushing the configuration to the routers.
 
@@ -635,7 +635,7 @@ Many lines of configuration will be pushed on each of the lab routers. This conf
 - the BGP out-bound policies applied to each peering
 - the aggregate routes with the relevant tagging with large communities that will be our announcements to the third-party ASes.
 
-*** Check the initial state
+*** 3. Check the initial state
 All BGP peerings with the third parties should now be established. As an example here are the sessions of vmx1-lab
 
 #+BEGIN_SRC
@@ -748,7 +748,7 @@ We can continue like that for all peers in our topology and verify how each pref
 ** Example scenaria
 We can experiment with all kinds of policies plus creation / activation / deactivation of individual peerings.
 
-*** Peering Deactivation
+*** 1. Peering Deactivation
 
 As a first example, we deactivate the v4 peering with transit1-fr on peering manager (uncheck the box 'Enabled' in the peering). After that we test the result of the configuration
 
@@ -829,7 +829,7 @@ user@vmx1-lab> show bgp summary instance NET | match 192.168.100.110
 user@vmx1-lab>
 #+END_SRC
 
-*** Change announcement policy of a prefix
+*** 2. Change announcement policy of a prefix
 
 In this example we will change the announcement policy of the v6 prefix =2001:db8:6000::/36=.
 Instead of prepending x2 in MF we would like to completely supress the announcement to MF.
