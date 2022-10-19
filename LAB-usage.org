@@ -1,7 +1,30 @@
 * LAB control script
 The lab is controlled by a script, =labctl.sh= located in the main directory of the repository after you clone it. All commands should be issued from within the parent repository directory.
 
+Here are the various options of =labctl.sh=
 
+#+BEGIN_SRC
+kzorba@lab-holonet01:~/WorkingArea/bgp-te-tool$ ./labctl.sh help
+Usage: ./labctl.sh command
+
+Available commands:
+  build: build the Docker images (salt master and proxy minion plus gobgp)
+  stop: stop the lab using docker-compose and clean up local volumes
+  status: docker ps plus Juniper routers check
+  ---
+  refresh: update all lab containers via docker-compose
+  vmx-license-install: install a vmx license to the vmx containers
+  router-check: check proper startup of Juniper routers in the topology
+  load-data: load data in sources of truth (netbox, peering-manager)
+  start-routers: start the router containers (Juniper vMX)
+  start-salt: start salt containers (master and proxies)
+  start-sot: start the sources of truth (netbox, peering-manager)
+  start-peers: start the emulated gobgp peers in topology
+  stop-routers: stop the router containers (Juniper vMX)
+  stop-salt: stop salt containers (master and proxies)
+  stop-sot: stop the sources of truth (netbox, peering-manager)
+  stop-peers: remove all (go)bgp speakers from the topology
+#+END_SRC
 
 * Build Docker images
 Before the lab can be started, the relevant docker images need to be built. This is done via the =labctl.sh= script
