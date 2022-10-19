@@ -510,7 +510,7 @@ vmx2-lab:
 
 
 *** Apply our initial state
-Using = salt '*' state.apply *test=true* =
+Using =salt '*' state.apply *test=true*=
 
 #+BEGIN_SRC
 
