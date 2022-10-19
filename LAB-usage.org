@@ -1,5 +1,5 @@
 * LAB control script
-The lab is controlled by a script, =labctl.sh= located in the main directory of the repository after you clone it.
+The lab is controlled by a script, =labctl.sh= located in the main directory of the repository after you clone it. All commands should be issued from within the parent repository directory.
 
 
 
@@ -461,12 +461,60 @@ fd00:100::117    4227132000          5          5       0       0        1:36 Es
 user@vmx1-lab>
 #+END_SRC
 
-=labctl.sh status= should now show a lot of docker containers in our lab topology and everything should be now ready to start experimenting with the bgp-te-tool using our initial network state.
+=labctl.sh status= should now show a lot of docker containers in our lab topology (30) and everything should be now ready to start experimenting with the bgp-te-tool using our initial network state.
 
 * Tool Usage
 ** Connecting to the routers
+The repository contains already the ssh keypairs of two different users that can connect to the vMX routers. One user (salty) is reserved for Salt/NAPALM and is used in the proxy minion configuration. You can connect to each of the lab routers like so:
+
+#+BEGIN_SRC
+kzorba@lab-holonet01:~/WorkingArea/bgp-te-tool$ ssh -i napalm-ssh-keys/lab_id_rsa user@vmx1-lab
+Last login: Tue Oct 18 11:57:31 2022 from 172.18.0.1
+--- JUNOS 19.4R3-S6.1 Kernel 64-bit  JNPR-11.0-20210722.b0da34e0_bui
+user@vmx1-lab>
+
+kzorba@lab-holonet01:~/WorkingArea/bgp-te-tool$ ssh -i napalm-ssh-keys/lab_id_rsa user@vmx2-lab
+Last login: Wed Oct 19 10:39:38 2022 from 172.18.0.1
+--- JUNOS 19.4R3-S6.1 Kernel 64-bit  JNPR-11.0-20210722.b0da34e0_bui
+user@vmx2-lab>
+
+kzorba@lab-holonet01:~/WorkingArea/bgp-te-tool$ ssh -i napalm-ssh-keys/lab_id_rsa user@vmx3-lab
+Last login: Wed Oct 19 10:39:52 2022 from 172.18.0.1
+--- JUNOS 19.4R3-S6.1 Kernel 64-bit  JNPR-11.0-20210722.b0da34e0_bui
+user@vmx3-lab>
+#+END_SRC
+
+After connecting to each router you can issue all JunOS commands. =show configuration= gives the entire configuration in each router. Another useful relevant command is =show bgp summary= or =show bgp summary instance NET= for the simulated Internet peerings.
 
 ** Initial state - Announcement status
+We will now apply the initial state of our network. This is the state contained in the sources of truth (BGP peerings plus announcement prefixes). We will need to connect to the salt-master and apply the relevant salt states.
+
+*** Connect to the salt-master
+#+BEGIN_SRC
+kzorba@lab-holonet01:~/WorkingArea/bgp-te-tool$ docker exec -ti salt-master /bin/bash
+root@salt-master:/# salt '*' net.connected
+vmx1-lab:
+    ----------
+    out:
+        True
+vmx3-lab:
+    ----------
+    out:
+        True
+vmx2-lab:
+    ----------
+    out:
+        True
+#+END_SRC
+
+
+
+*** Apply our initial state
+Using = salt '*' state.apply *test=true* =
+
+#+BEGIN_SRC
+
+#+END_SRC
 
 ** Example scenaria
 
