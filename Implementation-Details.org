@@ -1,1 +1,84 @@
-This page will document the implementation details.
+* Implementation Notes
+
+** Scripts
+Directory =scripts= under the parent directory contains shell and python scripts that are embedded in the docker containers. The following scripts are responsible for getting the data from the sources of truth and exposing them to the salt environment via the pillar.
+
+*** peering_manager_extepillar.py
+Program that fetches BGP peerings from peering-manager django application
+[https://github.com/peering-manager/peering-manager].
+It works with peering-manager v1.5.2.
+
+It is used to construct the pillar for a proxy minion in Salt.
+Each minion corresponds to a router and we pass via the pillar the necessary
+information to generate BGP peerings config for the box.
+
+This command is to be run via cmd_json extpillar. Expects
+
+PEERING_MANAGER_API_BASE_URL
+PEERING_MANAGER_API_TOKEN
+
+via environment variables to connect to the REST API of peering-manager.
+Prints in stdout a json serialized dictionary structure containing the BGP
+peering information for a minion.
+
+#+BEGIN_SRC
+kzorba@lab-holonet01:~/WorkingArea/bgp-te-tool$ scripts/peering_manager_extpillar.py -h
+usage: peering_manager_extpillar.py [-h] [-v] [-c]
+                                    [-l {debug,info,warning,error}] [-s]
+                                    minion_id
+
+Get BGP peering data from peering-manager
+
+positional arguments:
+  minion_id             The Salt proxy minion id
+
+optional arguments:
+  -h, --help            show this help message and exit
+  -v, --version         show program's version number and exit
+  -c, --logconsole      Provide extra logging to the console of the program.
+                        Syslog facility local1 is used at all times
+  -l {debug,info,warning,error}, --loglevel {debug,info,warning,error}
+                        Set log level. Only log messages with at least this
+                        level of severity
+  -s, --sslnoverify     Skip verification of peering-manager server
+                        certificates (eg use of self signed certs)
+#+END_SRC
+
+*** netbox_extpillar.py
+Program that fetches BGP announcements from [[https://github.com/netbox-community/netbox][netbox]] django application.
+It is used to construct the pillar for a proxy minion in Salt.
+Each minion corresponds to a router and we pass via the pillar the necessary
+information to generate BGP announcements to transits and peers. We search
+for prefixes or aggregates in the netbox IPAM that are tagged with a specific
+community
+
+This command is to be run via cmd_json extpillar. Expects
+
+NETBOX_API_BASE_URL
+NETBOX_API_TOKEN
+BGP_ANNOUNCEMENT_COMMUNITY
+
+via environment variables to connect to the REST API of netbox and search for
+the relevant bgp announcement community.
+Prints in stdout a json serialized dictionary structure containing the BGP
+announcements information for a minion.
+
+#+BEGIN_SRC
+kzorba@lab-holonet01:~/WorkingArea/bgp-te-tool$ ./scripts/netbox_extpillar.py -h
+usage: netbox_extpillar.py [-h] [-v] [-c] [-l {debug,info,warning,error}] [-s]
+
+Get BGP announcement prefixes from netbox
+
+optional arguments:
+  -h, --help            show this help message and exit
+  -v, --version         show program's version number and exit
+  -c, --logconsole      Provide extra logging to the console of the program.
+                        Syslog facility local1 is used at all times
+  -l {debug,info,warning,error}, --loglevel {debug,info,warning,error}
+                        Set log level. Only log messages with at least this
+                        level of severity
+  -s, --sslnoverify     Skip verification of netbox server certificates (eg
+                        use of self signed certs)
+#+END_SRC
+
+** Salt

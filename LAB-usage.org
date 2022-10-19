@@ -155,6 +155,8 @@ For troubleshooting any problems or extra directions on requirements and JunOS i
 ** 2. Sources of Truth
 As a next step, we need to start and initialize the sources of truth, which are actually the database systems we use in the tool to store the intended network state. The IPAM functionality of NETBOX is used to store the BGP announcement prefixes and Peering Manager is used to store all the details of the BGP peerings with third parties. The lab repository contains embedded versions of peering manager and netbox ready to be run as docker containers and introduced in the lab topology.
 
+*Note:* If you use =labctl.sh stop= and afterwards you restart the lab, could be that some containers will not start properly. In this case use =labctl.sh refresh=.
+
 #+BEGIN_SRC
 kzorba@lab-holonet01:~/WorkingArea/bgp-te-tool$ ./labctl.sh start-sot
 ==> Starting netbox...
