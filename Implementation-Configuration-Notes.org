@@ -1,9 +1,7 @@
-* Implementation Notes
+* Scripts
+Directory =scripts= under the parent directory contains shell and python scripts that are embedded in the docker images. The following scripts are responsible for getting the data from the sources of truth and exposing them to the salt environment via the pillar. This is named an "external pillar" in salt terminology.
 
-** Scripts
-Directory =scripts= under the parent directory contains shell and python scripts that are embedded in the docker containers. The following scripts are responsible for getting the data from the sources of truth and exposing them to the salt environment via the pillar.
-
-*** peering_manager_extepillar.py
+** peering_manager_extpillar.py
 Program that fetches BGP peerings from [[https://github.com/peering-manager/peering-manager][peering-manager]] django application.
 It works with peering-manager v1.5.2.
 
@@ -13,8 +11,10 @@ information to generate BGP peerings config for the box.
 
 This command is to be run via cmd_json extpillar. Expects
 
+#+BEGIN_SRC
 PEERING_MANAGER_API_BASE_URL
 PEERING_MANAGER_API_TOKEN
+#+END_SRC
 
 via environment variables to connect to the REST API of peering-manager.
 Prints in stdout a json serialized dictionary structure containing the BGP
@@ -43,7 +43,7 @@ optional arguments:
                         certificates (eg use of self signed certs)
 #+END_SRC
 
-*** netbox_extpillar.py
+** netbox_extpillar.py
 Program that fetches BGP announcements from [[https://github.com/netbox-community/netbox][netbox]] django application.
 It is used to construct the pillar for a proxy minion in Salt.
 Each minion corresponds to a router and we pass via the pillar the necessary
@@ -53,9 +53,11 @@ community
 
 This command is to be run via cmd_json extpillar. Expects
 
+#+BEGIN_SRC
 NETBOX_API_BASE_URL
 NETBOX_API_TOKEN
 BGP_ANNOUNCEMENT_COMMUNITY
+#+END_SRC
 
 via environment variables to connect to the REST API of netbox and search for
 the relevant bgp announcement community.
@@ -80,28 +82,27 @@ optional arguments:
                         use of self signed certs)
 #+END_SRC
 
-** Salt
-Directory =salt= in the repository contains a) master and proxy configuration files b) the pillar data and c) the implementation of the states that will render and apply the configuration in the routers.
+* Salt
+Directory =salt= in the repository contains a) master and proxy configuration files b) the pillar (local) data and c) the implementation of the states that will render and apply the configuration in the routers.
 
-*** Pillar
+** Pillar
 The =salt/pillar= contains all the data for the salt pillar. It contains also the configuration applied to the salt proxy minions (eg the NAPALM connection details per router) plus extra data for each minion (attributes =role= and =site=) that can be used to target specific subsets of minions in the salt command (see =salt -I=).
 
-*** States
+** States
 The salt states implement the main logic of the bgp-te-tool. We have 2 states =bgp-announcements= and =ebgp-peerings=. As their names suggest, the first is responsible for generating the aggregate prefix routes that will be used for the BGP announcements and the second creates all the configuration for the BGP peerings.
 
-**** bgp-announcements
+*** bgp-announcements
 The interesting stuff in the state are in the =templates= subdirectory. This contains the jinja template that generates the necessary configuration for the aggregate routes. It gets its data via the pillar (external pillar in our case since it utilizes the external sources of truth) and uses also =config.j2= that contains the name of the Internet VRF in our architecture (NET). In case of a network design using Internet in VRF, you can use the proper VRF name in this config file.
 
-The output of this state is a JunOS configuration group named =BGP-ANNOUNCEMENTS= containing the aggregate routes that  are applied in the proper hierarchy level in JunOS. We utilize the nice feature of JunOS groups to create independent pieces of configuration in our states that we can apply as needed.
+The output of this state is a JunOS configuration group named =BGP-ANNOUNCEMENTS= containing the aggregate routes that are applied in the proper hierarchy level in JunOS. We utilize the nice feature of JunOS groups to create independent pieces of configuration in our states that we can apply as needed.
 
-**** ebgp-peerings
+*** ebgp-peerings
 This state is responsible for the production of all necessary configuration for BGP peerings and their out-bound policies. The final output are 2 JunOS configuration groups =eBGP-PEERINGS= and =eBGP-PEERINGS-POLICIES=. The policies group contains all out-bound policies (in general one policy per peering) plus the necessary large communities. All policies are homogeneous, they have a common design and structure.
 
 =config.j2= contains the following configuration parameters for the state
 
 #+BEGIN_SRC
 {#
-Author: Kostas Zorbadelos (kzorba@nixly.net)
 
 Configuration settings for ebgp-peerings state.
 
@@ -128,8 +129,10 @@ Settings end
 -#}}
 #+END_SRC
 
-We need to declare here all our v4 and v6 allocations, the AS numbers of our transit customers plus mapping of ASN to a blackhole community (if there is such a community provided by upstream providers).
+We need to declare here all our v4 and v6 allocations, the AS numbers of our transit customers plus mapping of ASN to a blackhole community (if there is such a community provided by upstream providers for example). A critical parameter is also =geolocations= which assigns names and numbers in every location that the tool will use. Each router in Peering Manager should have a config context declaring its location matching exactly the =geolocations= dictionary here (have a look after lab initialization).
 
-=lib.j2= contains auxiliary functions for the state to be used in the main jinja template. It gives more clarity and modularity in the jinja code.
+=lib.j2= contains auxiliary functions for the state, to be used in the main jinja template. It gives more clarity and modularity in the jinja code.
 
-One extra point is that there is provisioning for custom policies in individual peering policies. In case there is a file named =<POLICY_NAME>.j2= inside =states/ebgp-peerings/templates= it is expected to contain a policy statement named exactly =CUSTOM-<POLICY_NAME>=. This policy will be included first in the configuration of the out-bound policy for this specific BGP session and will allow for custom behavior in the individual BGP session. Have a look at =states/ebgp-peerings/templates/AS65100_TRANSIT1-FR-V4-OUT.j2= as an example in the bgp-te-tool repository.
+*Custom policies*
+
+One extra point is that there is provisioning for custom policies in individual peering sessions. In case there is a file named =<POLICY_NAME>.j2= inside =states/ebgp-peerings/templates= it is expected to contain a policy statement named exactly =CUSTOM-<POLICY_NAME>=. This policy will be included first in the configuration of the out-bound policy for this specific BGP session and will allow for custom behavior in the individual BGP session. Have a look at =states/ebgp-peerings/templates/AS65100_TRANSIT1-FR-V4-OUT.j2= as an example in the bgp-te-tool repository.
