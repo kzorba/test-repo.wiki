@@ -10,6 +10,9 @@
 | L_LOCATION_FR                   |        65000:1:250 |
 | L_LOCATION_MF                   |        65000:1:663 |
 | L_LOCATION_US                   |        65000:1:840 |
+| L_LOCATION_GP                   |        65000:1:312 |
+| L_LOCATION_MQ                   |        65000:1:474 |
+| L_LOCATION_GF                   |        65000:1:254 |
 | /* route type communities */    |                    |
 | L_ROUTE_<TYPE>                  |     <ASN>:3:<CODE> |
 | (Examples in lab)               |                    |
@@ -36,7 +39,7 @@
 |---------------------------------+--------------------|
 #+END_SRC
 
-Location is generally a country, in which case we can follow [[https://www.iso.org/iso-3166-country-codes.html][ISO 3166]] for the numeric country code, but it can also represent any geolocation, even an individual network POP. Usage and definition of geolocations is left to the network operator to create the flexibility it needs for its policy in the BGP announcements.
+Location is generally a "country", in which case we can follow [[https://www.iso.org/iso-3166-country-codes.html][ISO 3166]] for the numeric country code, but it can also represent any geolocation, even an individual network POP. Usage and definition of geolocations is left to the network operator to create the flexibility it needs for its policy in the BGP announcements.
 
 * Action communities
 
@@ -52,17 +55,29 @@ Location is generally a country, in which case we can follow [[https://www.iso.o
 | L_NO_ANNOUNCE_IBGP                                 | <ASN>:40:<ASN>       |
 | /* do not announce to peer AS */                   |                      |
 | L_NO_ANNOUNCE_<PEER_AS>                            | <ASN>:40:<PEER_AS>   |
+| (Example in lab)                                   |                      |
+| L_NO_ANNOUNCE_AS65100                              | 65000:40:65100       |
 | /* announce to peer AS (to be used in combination  |                      |
 | with do not announce to location) */               |                      |
 | L_ANNOUNCE_<PEER_AS>                               | <ASN>:41:<PEER_AS>   |
+| (Example in lab)                                   |                      |
+| L_ANNOUNCE_AS65100                                 | 65000:41:65100       |
 | /* prepend once to peer AS */                      |                      |
 | L_PREPENDx1_<PEER_AS>                              | <ASN>:61:<PEER_AS>   |
+| (Example in lab)                                   |                      |
+| L_PREPENDx1_AS65100                                | 65000:61:65100       |
 | /* prepend twice to peer AS */                     |                      |
 | L_PREPENDx2_<PEER_AS>                              | <ASN>:62:<PEER_AS>   |
+| (Example in lab)                                   |                      |
+| L_PREPENDx2_AS65100                                | 65000:62:65100       |
 | /* prepend three times to peer AS */               |                      |
 | L_PREPENDx3_<PEER_AS>                              | <ASN>:63:<PEER_AS>   |
+| (Example in lab)                                   |                      |
+| L_PREPENDx3_AS65100                                | 65000:63:65100       |
 | /* do not announce to ANY location */              |                      |
 | L_NO_ANNOUNCE_ANY_LOCATION                         | <ASN>:400:0          |
+| (Example in lab)                                   |                      |
+| L_NO_ANNOUNCE_ANY_LOCATION                         | 65000:400:0          |
 | /* do not announce in location */                  |                      |
 | L_NO_ANNOUNCE_<LOC>                                | <ASN>:400:<LOC_CODE> |
 | (Example in lab)                                   |                      |
