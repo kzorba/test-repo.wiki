@@ -65,7 +65,7 @@ running Ubuntu 18.04.2 LTS with Linux kernel 4.15.
 
 ** [[BGP-communities-reference][BGP communities reference]]
 
-** [[Implementation-Details][Implementation Details]]
+** [[Implementation-Configuration-Notes][Implementation and Configuration Notes]]
 
 ** References
 1. [[https://peering-manager.net][Peering Manager]], Guillaume Mazoyer and Contributors

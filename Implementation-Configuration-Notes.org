@@ -81,7 +81,7 @@ optional arguments:
 #+END_SRC
 
 ** Salt
-Directory =salt= in the repository contains a) master and proxy configuration files b) the pillar data c) the implementation of the states that will render and apply the configuration in the routers.
+Directory =salt= in the repository contains a) master and proxy configuration files b) the pillar data and c) the implementation of the states that will render and apply the configuration in the routers.
 
 *** Pillar
 The =salt/pillar= contains all the data for the salt pillar. It contains also the configuration applied to the salt proxy minions (eg the NAPALM connection details per router) plus extra data for each minion (attributes =role= and =site=) that can be used to target specific subsets of minions in the salt command (see =salt -I=).
