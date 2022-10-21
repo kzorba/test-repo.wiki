@@ -13,7 +13,7 @@ We have 3 vMX Juniper routers connected to each other via p2p links. These route
 
 In the lab we simulate Internet transit providers, Internet Exchange points, PNIs (private interconnects) and internet transit customers to have a good ISP simulation close to reality. Our ISP has an IP/MPLS core using AS65000 and the various peers utilize other private ASNs. You can find the lab reference, together with addressing information used in the pdf below. When you properly startup the lab you will also be able to connect on the vMX routers and see all the configuration involved.
 
-[[https://github.com/kzorba/bgp-te-tool/wiki/images/lab_ref.pdf][LAB reference in pdf]]
+[[/images/lab_ref.pdf][LAB reference in pdf]]
 
 See the following section [[LAB usage]] for directions to properly initialize the environment and see the tool in action.
 
