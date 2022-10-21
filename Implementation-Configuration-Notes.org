@@ -133,6 +133,6 @@ We need to declare here all our v4 and v6 allocations, the AS numbers of our tra
 
 =lib.j2= contains auxiliary functions for the state, to be used in the main jinja template. It gives more clarity and modularity in the jinja code.
 
-*Custom policies*
+**** Custom policies
 
 One extra point is that there is provisioning for custom policies in individual peering sessions. In case there is a file named =<POLICY_NAME>.j2= inside =states/ebgp-peerings/templates= it is expected to contain a policy statement named exactly =CUSTOM-<POLICY_NAME>=. This policy will be included first in the configuration of the out-bound policy for this specific BGP session and will allow for custom behavior in the individual BGP session. Have a look at =states/ebgp-peerings/templates/AS65100_TRANSIT1-FR-V4-OUT.j2= as an example in the bgp-te-tool repository.
